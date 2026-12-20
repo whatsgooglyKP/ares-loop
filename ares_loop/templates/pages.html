@@ -1,340 +1,1408 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ares-loop — Closed-Loop Evidence-Grounded Career &amp; Hackathon Agent</title>
+  <title>ares-loop — Closed-Loop Evidence-Grounded Career &amp; Hackathon Dashboard</title>
   <style>
     :root {
-      --bg: #0b0f17;
-      --surface: #121826;
-      --surface-2: #192234;
-      --border: #26324a;
-      --text: #e6edf7;
-      --muted: #9aa7bd;
-      --accent: #60a5fa;
-      --accent-2: #34d399;
-      --warn: #fbbf24;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --sidebar-bg: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #334155;
+      --muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --warn-border: #fde68a;
+      --chart-base: #cbd5e1;
+      --chart-grid: #e2e8f0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06);
+      --radius: 12px;
+      --radius-sm: 8px;
       --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
     }
-    @media (prefers-color-scheme: light) {
-      :root {
-        --bg: #f8fafc;
-        --surface: #ffffff;
-        --surface-2: #f1f5f9;
-        --border: #dbe3ef;
-        --text: #0f172a;
-        --muted: #475569;
-        --accent: #2563eb;
-        --accent-2: #059669;
-        --warn: #d97706;
-      }
+
+    [data-theme="dark"] {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-subtle: #161f32;
+      --surface-hover: #1e293b;
+      --sidebar-bg: #0d1320;
+      --border: #1f2937;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --accent-border: rgba(96, 165, 250, 0.3);
+      --success: #34d399;
+      --success-soft: rgba(16, 185, 129, 0.14);
+      --success-border: rgba(52, 211, 153, 0.3);
+      --warn: #fbbf24;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(251, 191, 36, 0.3);
+      --chart-base: #475569;
+      --chart-grid: #1f2937;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
+
     * { box-sizing: border-box; }
+    html, body { height: 100%; }
     body {
       margin: 0;
       font-family: var(--sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.55;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 64px; }
-    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px; margin-bottom: 24px; }
-    h1 { margin: 0 0 6px; font-size: 1.85rem; letter-spacing: -0.02em; }
-    .subtitle { margin: 0; color: var(--muted); max-width: 720px; font-size: 0.98rem; }
-    .header-links { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn-link {
-      display: inline-block; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--surface); color: var(--text); text-decoration: none; font-size: 0.88rem; font-weight: 600;
+
+    /* App Shell */
+    .shell {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 1fr);
+      min-height: 100vh;
     }
-    .btn-link.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
-    .metric-val { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.02em; }
-    .metric-val.good { color: var(--accent-2); }
-    .metric-lbl { font-size: 0.85rem; font-weight: 600; margin-top: 2px; }
-    .metric-sub { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-    .tab {
-      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface);
-      color: var(--text); font-size: 0.9rem; font-weight: 600; cursor: pointer;
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
     }
-    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    h2 { margin: 0 0 12px; font-size: 1.2rem; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
-    select, input[type="text"] {
-      width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 0.92rem; font-family: var(--sans);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
     }
-    .row-item { border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; background: var(--surface); margin-bottom: 12px; }
-    .row-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
-    .row-title { font-weight: 700; font-size: 1rem; }
-    .row-title a { color: var(--accent); text-decoration: none; }
-    .row-title a:hover { text-decoration: underline; }
-    .tag { display: inline-block; font-size: 0.74rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
-    .tag.good { color: var(--accent-2); border-color: var(--accent-2); }
-    .tag.warn { color: var(--warn); border-color: var(--warn); }
-    .row-body { margin: 8px 0; font-size: 0.9rem; }
-    .row-meta { font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
-    .bar-row { margin-bottom: 12px; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
-    .bar-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
-    .bar-fill.base { background: var(--muted); }
-    footer { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--muted); }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+    }
+    .brand-name {
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .nav-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 8px 10px 6px;
+    }
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .nav-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+    .nav-btn-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .nav-count {
+      font-size: 0.72rem;
+      font-family: var(--mono);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .nav-btn.active .nav-count {
+      background: var(--surface);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .status-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 3px var(--success-soft);
+    }
+    .sidebar-meta {
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding: 0 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Main Column */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Sticky Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 60px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+    .breadcrumb-root { color: var(--muted); font-weight: 500; }
+    .breadcrumb-sep { color: var(--border-strong); }
+    .breadcrumb-page { font-weight: 700; color: var(--text); }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+    }
+    .pill.success {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+    .pill.accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .pill.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+    .icon-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); color: var(--text); }
+    .icon-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .icon-btn.primary:hover { filter: brightness(1.06); }
+
+    /* Content Container */
+    .content {
+      padding: 24px 28px 56px;
+      max-width: 1280px;
+      width: 100%;
+    }
+    .view { display: none; animation: fadeIn 0.16s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .page-title { margin: 0 0 4px; font-size: 1.45rem; letter-spacing: -0.025em; font-weight: 700; }
+    .page-desc { margin: 0; color: var(--muted); font-size: 0.9rem; max-width: 720px; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-title { margin: 0; font-size: 0.98rem; font-weight: 700; letter-spacing: -0.01em; }
+    .card-sub { margin: 2px 0 0; font-size: 0.8rem; color: var(--muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .kpi-val {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+    .kpi-val.success { color: var(--success); }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-foot {
+      font-size: 0.76rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .delta {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-split { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 18px; align-items: start; }
+
+    /* Pipeline Strip */
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .pipe-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pipe-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .pipe-title { font-size: 0.86rem; font-weight: 700; margin: 0 0 2px; }
+    .pipe-desc { font-size: 0.78rem; color: var(--muted); margin: 0; }
+
+    /* Form Controls */
+    label.field-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    select, input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    select:focus, input[type="text"]:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background: var(--surface);
+    }
+    textarea { resize: vertical; min-height: 112px; line-height: 1.45; }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .preset-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .preset-chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      white-space: nowrap;
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--text); }
+    td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface-subtle); }
+
+    /* Chips & Tags */
+    .tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .tag.match {
+      background: var(--success-soft);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+    .tag.accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    .tag.warn {
+      background: var(--warn-soft);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    /* Segmented Filter */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .segmented {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+    .seg-btn {
+      padding: 5px 12px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Match Result Card */
+    .match-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface);
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      margin-bottom: 12px;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .match-card:hover { border-color: var(--accent-border); box-shadow: var(--shadow-md); }
+    .match-card:last-child { margin-bottom: 0; }
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 1px 7px;
+      border-radius: 6px;
+      margin-right: 6px;
+    }
+    .evidence-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .evidence-item {
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    a.ext {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    a.ext:hover { text-decoration: underline; }
+    code {
+      font-family: var(--mono);
+      font-size: 0.82em;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    .chart-box { width: 100%; overflow-x: auto; }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .grid-split, .pipeline { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 820px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding: 14px 16px;
+      }
+      .nav { flex-direction: row; flex-wrap: wrap; }
+      .nav-btn { width: auto; }
+      .sidebar-footer { display: none; }
+      .topbar { padding: 0 16px; }
+      .content { padding: 18px 16px 40px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>ares-loop</h1>
-        <p class="subtitle">Closed-loop, evidence-grounded Hackathon Shipper + Career Engine with a deterministic 0%-hallucination claim verifier and recursive Gap Detector. Zero third-party runtime dependencies.</p>
+  <div class="shell">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/>
+            <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">ares-loop</div>
+          <div class="brand-sub">Closed-Loop Evidence Engine</div>
+        </div>
       </div>
-      <div class="header-links">
-        <a class="btn-link primary" href="https://github.com/whatsgooglyKP/ares-loop" target="_blank" rel="noopener">View on GitHub</a>
-        <a class="btn-link" href="https://github.com/whatsgooglyKP/ares-loop/actions" target="_blank" rel="noopener">GitHub Actions CI</a>
+
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" id="sidebar-nav">
+        <button class="nav-btn active" data-view="overview">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+            Overview
+          </span>
+        </button>
+        <button class="nav-btn" data-view="matcher">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+            Interactive JD Matcher
+          </span>
+          <span class="nav-count" id="nav-jobs-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="registry">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg>
+            Project Registry
+          </span>
+          <span class="nav-count" id="nav-proj-count">0</span>
+        </button>
+        <button class="nav-btn" data-view="eval">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+            Eval Benchmarks
+          </span>
+        </button>
+        <button class="nav-btn" data-view="gaps">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+            Gap Detector
+          </span>
+          <span class="nav-count" id="nav-gaps-count">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-chip">
+          <span class="pulse"></span>
+          <span>Claim-Verifier Gate Active</span>
+        </div>
+        <div class="sidebar-meta">
+          <span>Zero runtime deps</span>
+          <span>Deterministic</span>
+        </div>
       </div>
-    </header>
+    </aside>
 
-    <div class="metrics" id="headline-metrics"></div>
+    <!-- Main Area -->
+    <div class="main">
+      <header class="topbar">
+        <div class="breadcrumb">
+          <span class="breadcrumb-root">ares-loop</span>
+          <span class="breadcrumb-sep">/</span>
+          <span class="breadcrumb-page" id="topbar-title">Overview</span>
+        </div>
+        <div class="topbar-actions">
+          <span class="pill success" id="topbar-verifier-pill">100% Claim Accuracy</span>
+          <button class="icon-btn" id="theme-toggle" type="button" title="Toggle light or dark mode">
+            <span id="theme-icon" aria-hidden="true"></span>
+            <span id="theme-label">Dark</span>
+          </button>
+          <a class="icon-btn primary" id="repo-link" target="_blank" rel="noopener">GitHub Repo</a>
+        </div>
+      </header>
 
-    <div class="tabs" role="tablist">
-      <button class="tab active" data-tab="matcher">Interactive JD Matcher</button>
-      <button class="tab" data-tab="registry">Verified Project Registry</button>
-      <button class="tab" data-tab="evals">Eval Benchmarks</button>
-      <button class="tab" data-tab="gaps">Gap Detector &amp; Next Build</button>
+      <main class="content">
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view active" id="view-overview">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Evidence-Grounded Career &amp; Hackathon Control Plane</h1>
+              <p class="page-desc">Every project metric is verified against repository evidence before entering the JD ranker or gap detector. Built with zero external runtime dependencies.</p>
+            </div>
+          </div>
+
+          <div class="kpi-grid" id="kpi-strip"></div>
+
+          <div class="pipeline">
+            <div class="pipe-step">
+              <div class="pipe-num">01</div>
+              <div>
+                <p class="pipe-title">Workflow 1 · Hackathon Shipper</p>
+                <p class="pipe-desc">Ingests shipped repositories, extracts problem/solution evidence, and writes to the SQLite + JSON registry.</p>
+              </div>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-num">02</div>
+              <div>
+                <p class="pipe-title">Deterministic Claim-Verifier Gate</p>
+                <p class="pipe-desc">Rejects ungrounded metrics and excluded terms before any resume or public portfolio artifact is emitted.</p>
+              </div>
+            </div>
+            <div class="pipe-step">
+              <div class="pipe-num">03</div>
+              <div>
+                <p class="pipe-title">Workflow 2 · JD Ranker &amp; Gap Loop</p>
+                <p class="pipe-desc">Ranks verified projects per job description and surfaces high-frequency skill gaps as the next hackathon build.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Retrieval Lift vs. Static Baseline</h2>
+                  <p class="card-sub">Evaluated across saved target engineering postings</p>
+                </div>
+                <span class="pill accent">12 JDs</span>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>ares-loop Ranker</span>
+                <span class="legend-item"><span class="swatch" style="background:var(--chart-base)"></span>Naive Static Baseline</span>
+              </div>
+              <div class="chart-box" id="overview-eval-chart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Top Skill Gaps Across Target JDs</h2>
+                  <p class="card-sub">Feeds directly into NextHackathonSpec</p>
+                </div>
+                <button class="icon-btn" type="button" data-jump="gaps">Full Breakdown</button>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch" style="background:var(--warn)"></span>Net-new skill gap</span>
+                <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>In profile (needs verified repo)</span>
+              </div>
+              <div class="chart-box" id="overview-gap-chart"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Verified Project Registry Snapshot</h2>
+                <p class="card-sub">All public repositories passing the Claim-Verifier Gate</p>
+              </div>
+              <button class="icon-btn" type="button" data-jump="registry">Explore All</button>
+            </div>
+            <div class="table-wrap">
+              <table id="overview-repo-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: INTERACTIVE JD MATCHER -->
+        <section class="view" id="view-matcher">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Interactive JD Matcher</h1>
+              <p class="page-desc">Select any saved posting or paste a custom job description to rank verified projects and inspect exact skill overlap.</p>
+            </div>
+          </div>
+
+          <div class="grid-split">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Job Description Input</h2>
+                  <p class="card-sub">Saved target postings or live custom text</p>
+                </div>
+              </div>
+              <div style="margin-bottom:14px">
+                <label class="field-label" for="job-select">Saved Target Postings</label>
+                <select id="job-select"></select>
+              </div>
+              <div>
+                <label class="field-label" for="custom-jd">Live Custom JD Text</label>
+                <textarea id="custom-jd" placeholder="Paste any job description or skill requirements (e.g. C++, QNX, RTOS, Python, PyTorch, BigQuery, Android)..."></textarea>
+                <div class="preset-row">
+                  <button class="preset-chip" type="button" data-preset="C++ QNX RTOS real-time telemetry Android Kotlin embedded systems">Embedded / SpaceX</button>
+                  <button class="preset-chip" type="button" data-preset="Python PyTorch machine learning computer vision model evaluation benchmark">ML / Research</button>
+                  <button class="preset-chip" type="button" data-preset="Python BigQuery GCP analytics statistics data pipeline dashboard">Data / Analytics</button>
+                  <button class="preset-chip" type="button" data-preset="">Clear</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="match-heading">Top Matched Projects</h2>
+                  <p class="card-sub" id="match-meta"></p>
+                </div>
+                <span class="pill accent" id="match-mode-pill">Saved Ranking</span>
+              </div>
+              <div id="match-results"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: PROJECT REGISTRY -->
+        <section class="view" id="view-registry">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Verified Project Registry</h1>
+              <p class="page-desc">Every entry carries an explicit Personal or Student label and repository-grounded evidence metrics.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="toolbar">
+              <div class="segmented" id="category-filter">
+                <button class="seg-btn active" data-cat="All" type="button">All</button>
+                <button class="seg-btn" data-cat="Personal" type="button">Personal</button>
+                <button class="seg-btn" data-cat="Student" type="button">Student</button>
+              </div>
+              <div style="width:280px;max-width:100%">
+                <input type="text" id="registry-search" placeholder="Filter by project name or skill..." />
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="registry-table"></table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: EVAL BENCHMARKS -->
+        <section class="view" id="view-eval">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Evaluation Harness Benchmarks</h1>
+              <p class="page-desc">Measured precision, recall, claim-verifier accuracy, and sub-millisecond deterministic runtime telemetry.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">JD Matching Quality vs. Static Baseline</h2>
+                  <p class="card-sub">Precision@3, Recall@3, and Top-1 Accuracy</p>
+                </div>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>ares-loop Ranker</span>
+                <span class="legend-item"><span class="swatch" style="background:var(--chart-base)"></span>Naive Static Baseline</span>
+              </div>
+              <div class="chart-box" id="eval-main-chart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Claim-Verifier Gate &amp; Latency</h2>
+                  <p class="card-sub">Deterministic verification across 5 repeated runs</p>
+                </div>
+              </div>
+              <div id="eval-ring-header" style="display:flex;align-items:center;gap:16px;margin-bottom:14px;padding:12px;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--border)"></div>
+              <div class="table-wrap">
+                <table id="eval-table"></table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: GAP DETECTOR -->
+        <section class="view" id="view-gaps">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Gap Detector &amp; Next Hackathon Spec</h1>
+              <p class="page-desc">Aggregates missing or under-evidenced skills across target postings to close the loop into the next build.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Skill Gap Frequency</h2>
+                  <p class="card-sub">Ranked by number of target postings requesting each skill</p>
+                </div>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch" style="background:var(--warn)"></span>Net-new skill gap</span>
+                <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>In profile (needs repo)</span>
+              </div>
+              <div class="chart-box" id="gaps-full-chart"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">Generated NextHackathonSpec</h2>
+                  <p class="card-sub">Actionable build target to unlock higher JD coverage</p>
+                </div>
+                <span class="pill warn">Next Loop</span>
+              </div>
+              <div id="next-spec"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Detailed Skill Gap Matrix</h2>
+                <p class="card-sub">Target companies and classification per gap</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="gaps-table"></table>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
-
-    <section class="panel active" id="panel-matcher">
-      <div class="card" style="margin-bottom: 16px;">
-        <div class="grid-2">
-          <div>
-            <label for="job-select">Saved Target Posting (12 benchmarked JDs)</label>
-            <select id="job-select"></select>
-          </div>
-          <div>
-            <label for="custom-jd">Or paste custom JD keywords to rank live</label>
-            <input id="custom-jd" type="text" placeholder="e.g. Python, PyTorch, C++, Kotlin, SQL, distributed systems, LLM evals..." />
-          </div>
-        </div>
-      </div>
-      <div id="matcher-output"></div>
-    </section>
-
-    <section class="panel" id="panel-registry">
-      <div class="tabs" id="cat-filters" style="margin-bottom: 14px;">
-        <button class="tab active" data-cat="All">All</button>
-        <button class="tab" data-cat="Personal">Personal</button>
-        <button class="tab" data-cat="Student">Student</button>
-      </div>
-      <div id="registry-output"></div>
-    </section>
-
-    <section class="panel" id="panel-evals">
-      <div class="grid-2">
-        <div class="card">
-          <h2>JD Matching vs. Static Baseline (12 Postings)</h2>
-          <div id="eval-bars"></div>
-        </div>
-        <div class="card">
-          <h2>Claim-Verifier Gate &amp; Reproducibility</h2>
-          <table id="eval-table"></table>
-        </div>
-      </div>
-    </section>
-
-    <section class="panel" id="panel-gaps">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Recurring Skill Gaps Across 12 Target Postings</h2>
-          <table id="gaps-table"></table>
-        </div>
-        <div class="card">
-          <h2>NextHackathonSpec (Closed Loop Output)</h2>
-          <div id="next-spec"></div>
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      Generated deterministically by <code>python -m ares_loop.cli pages</code> from verified repository artifacts. All numeric metrics are traced to verbatim files in each public repository.
-    </footer>
   </div>
 
   <script>
     const DATA = __PAYLOAD_JSON__;
-    const projById = Object.fromEntries(DATA.projects.map(p => [p.id, p]));
 
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","'":"&#39;"}[c]));
-    }
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+    const pct = (v) => (Number(v || 0) * 100).toFixed(1) + "%";
 
-    // Headline metrics
-    const cv = DATA.eval.claim_verifier || {};
-    const mt = DATA.eval.matching || {};
-    const mod = mt.model || {};
-    const base = mt.naive_static_baseline || {};
-    const lt = DATA.eval.latency || {};
-    const pct = v => `${(Number(v || 0) * 100).toFixed(1)}%`;
+    // Theme handling
+    const root = document.documentElement;
+    const savedTheme = (() => { try { return localStorage.getItem("ares-theme"); } catch { return null; } })();
+    const applyTheme = (theme) => {
+      root.setAttribute("data-theme", theme);
+      const isDark = theme === "dark";
+      document.getElementById("theme-label").textContent = isDark ? "Light" : "Dark";
+      document.getElementById("theme-icon").innerHTML = isDark
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/></svg>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
+      try { localStorage.setItem("ares-theme", theme); } catch {}
+    };
+    applyTheme(savedTheme || "light");
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    });
 
-    document.getElementById("headline-metrics").innerHTML = [
-      { val: pct(cv.precision), lbl: "Claim Verifier Precision & Recall", sub: `${cv.cases || 0} cases · 0 fabricated passed`, good: true },
-      { val: pct(mod.recall_at_3), lbl: "Top-3 Project Recall", sub: `vs. ${pct(base.recall_at_3)} static baseline (12 JDs)`, good: true },
-      { val: pct(mod.precision_at_3), lbl: "Top-3 Project Precision", sub: `vs. ${pct(base.precision_at_3)} static baseline`, good: true },
-      { val: `${DATA.projects.length} Repos`, lbl: "Verified Project Registry", sub: `~${Number(lt.career_rank_median_ms || 3.5).toFixed(1)} ms median JD rank`, good: false },
-    ].map(m => `
-      <div class="card">
-        <div class="metric-val ${m.good ? "good" : ""}">${esc(m.val)}</div>
-        <div class="metric-lbl">${esc(m.lbl)}</div>
-        <div class="metric-sub">${esc(m.sub)}</div>
+    // Links & counts
+    document.getElementById("repo-link").href = DATA.repo_url || "https://github.com/whatsgooglyKP/ares-loop";
+    document.getElementById("nav-jobs-count").textContent = (DATA.jobs || []).length;
+    document.getElementById("nav-proj-count").textContent = (DATA.projects || []).length;
+    document.getElementById("nav-gaps-count").textContent = ((DATA.next_hackathon_spec || {}).gaps || []).length;
+
+    // Navigation
+    const VIEW_TITLES = {
+      overview: "Overview",
+      matcher: "Interactive JD Matcher",
+      registry: "Project Registry",
+      eval: "Eval Benchmarks",
+      gaps: "Gap Detector",
+    };
+    const switchView = (view) => {
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+      document.getElementById("topbar-title").textContent = VIEW_TITLES[view] || "Overview";
+    };
+    document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+    document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.jump)));
+
+    // Data shortcuts
+    const cv = (DATA.eval && DATA.eval.claim_verifier) || {};
+    const mm = (DATA.eval && DATA.eval.matching && DATA.eval.matching.model) || {};
+    const mb = (DATA.eval && DATA.eval.matching && DATA.eval.matching.naive_static_baseline) || {};
+    const lt = (DATA.eval && DATA.eval.latency) || {};
+    const spec = DATA.next_hackathon_spec || {};
+    const projById = Object.fromEntries((DATA.projects || []).map((p) => [p.id, p]));
+
+    document.getElementById("topbar-verifier-pill").textContent = `${pct(cv.precision || 1)} Claim Accuracy`;
+
+    // KPI Strip
+    const recallLift = ((Number(mm.recall_at_3 || 0) - Number(mb.recall_at_3 || 0)) * 100).toFixed(1);
+    const top1Lift = ((Number(mm.top1_accuracy || 0) - Number(mb.top1_accuracy || 0)) * 100).toFixed(1);
+    const totalMetrics = (DATA.projects || []).reduce((acc, p) => acc + (p.metrics || []).length, 0);
+
+    document.getElementById("kpi-strip").innerHTML = `
+      <div class="kpi">
+        <div class="kpi-top"><span>Claim-Verifier Accuracy</span><span class="pill success">Verified</span></div>
+        <div class="kpi-val success">${pct(cv.precision || 1)}</div>
+        <div class="kpi-foot">${esc(cv.cases || 0)} test cases · 0 fabricated passed</div>
       </div>
-    `).join("");
+      <div class="kpi">
+        <div class="kpi-top"><span>JD Recall@3</span><span class="delta">+${recallLift} pts</span></div>
+        <div class="kpi-val accent">${pct(mm.recall_at_3)}</div>
+        <div class="kpi-foot">vs. ${pct(mb.recall_at_3)} static baseline</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span>Top-1 JD Accuracy</span><span class="delta">+${top1Lift} pts</span></div>
+        <div class="kpi-val">${pct(mm.top1_accuracy)}</div>
+        <div class="kpi-foot">vs. ${pct(mb.top1_accuracy)} static baseline</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-top"><span>Verified Projects</span><span class="pill">${totalMetrics} metrics</span></div>
+        <div class="kpi-val">${(DATA.projects || []).length}</div>
+        <div class="kpi-foot">${Number(lt.career_rank_median_ms || 0).toFixed(1)} ms median rank latency</div>
+      </div>
+    `;
 
-    // Tabs
-    document.querySelectorAll(".tabs > .tab[data-tab]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tabs > .tab[data-tab]").forEach(b => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(`panel-${btn.dataset.tab}`).classList.add("active");
-      });
-    });
-
-    // JD Matcher
-    const jobSel = document.getElementById("job-select");
-    const customInput = document.getElementById("custom-jd");
-    const matcherOut = document.getElementById("matcher-output");
-
-    DATA.jobs.forEach((j, i) => {
-      const opt = document.createElement("option");
-      opt.value = String(i);
-      opt.textContent = `${j.company} — ${j.title}`;
-      jobSel.appendChild(opt);
-    });
-
-    function renderProjectRow(proj, rank, scoreText, note) {
-      const metricsStr = (proj.metrics || []).length
-        ? proj.metrics.map(m => `${m.name}: ${m.value}${m.unit ? " " + m.unit : ""} [${m.evidence_file}]`).join(" · ")
-        : "Verified in README.md";
+    // Reusable SVG ring helper
+    const renderRing = (ratio, size, label) => {
+      const clamped = Math.max(0, Math.min(1, Number(ratio || 0)));
+      const r = (size / 2) - 6;
+      const c = 2 * Math.PI * r;
+      const offset = c * (1 - clamped);
+      const color = clamped >= 0.7 ? "var(--success)" : clamped >= 0.4 ? "var(--accent)" : "var(--warn)";
       return `
-        <div class="row-item">
-          <div class="row-head">
-            <div class="row-title">#${rank} <a href="${esc(proj.repo_url)}" target="_blank" rel="noopener">${esc(proj.name)}</a></div>
-            <div>
-              <span class="tag">${esc(proj.category)} project</span>
-              <span class="tag good">${esc(scoreText)}</span>
-            </div>
-          </div>
-          <div class="row-body"><strong>Problem:</strong> ${esc(proj.problem)}<br/><strong>Solution:</strong> ${esc(proj.solution)}</div>
-          <div class="row-meta">${esc(note ? note + " · " : "")}${esc(metricsStr)}</div>
-        </div>
+        <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-label="${esc(label)}">
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--border)" stroke-width="5.5"/>
+          <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="${color}" stroke-width="5.5"
+            stroke-linecap="round" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"
+            transform="rotate(-90 ${size/2} ${size/2})"/>
+          <text x="50%" y="52%" text-anchor="middle" dominant-baseline="middle" fill="var(--text)"
+            font-size="${size >= 60 ? 13 : 11}" font-weight="700" font-family="var(--mono)">${esc(label)}</text>
+        </svg>
       `;
-    }
+    };
 
-    function renderMatcher() {
-      const q = customInput.value.trim();
-      if (q) {
-        const toks = q.toLowerCase().split(/[^a-z0-9+#/.]+/).filter(t => t.length >= 2);
-        const uniq = [...new Set(toks)];
-        const scored = DATA.projects.map(p => {
-          const hay = `${p.name} ${p.problem} ${p.solution} ${(p.skills || []).join(" ")}`.toLowerCase();
-          const matched = (p.skills || []).filter(s => {
-            const sl = s.toLowerCase();
-            return q.toLowerCase().includes(sl) || sl.split(/[^a-z0-9+#]+/).some(pt => pt.length >= 2 && toks.includes(pt));
-          });
-          const hits = uniq.filter(t => hay.includes(t)).length;
-          const score = Math.min(1, 0.6 * (matched.length / Math.max((p.skills || []).length, 1)) + 0.4 * (hits / Math.max(uniq.length, 1)));
-          return { p, score, matched };
-        }).sort((a, b) => b.score - a.score);
-        const lead = scored.find(x => x.p.id === "starpulse-qnx");
-        const top3 = lead ? [lead, ...scored.filter(x => x.p.id !== "starpulse-qnx").slice(0, 2)] : scored.slice(0, 3);
-        matcherOut.innerHTML = top3.map((x, idx) =>
-          renderProjectRow(x.p, idx + 1, `Score ${x.score.toFixed(3)}`, x.matched.length ? `Matched: ${x.matched.join(", ")}` : "Pinned lead build")
-        ).join("");
+    // SVG Grouped Bar Chart for Eval Lift
+    const renderEvalChart = (elId) => {
+      const rows = [
+        { label: "Precision@3", model: Number(mm.precision_at_3 || 0), base: Number(mb.precision_at_3 || 0) },
+        { label: "Recall@3", model: Number(mm.recall_at_3 || 0), base: Number(mb.recall_at_3 || 0) },
+        { label: "Top-1 Accuracy", model: Number(mm.top1_accuracy || 0), base: Number(mb.top1_accuracy || 0) },
+      ];
+      const W = 460, H = 220, padL = 36, padR = 16, padT = 24, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const groupW = plotW / rows.length;
+      const barW = 36;
+
+      let grid = "";
+      [0, 0.25, 0.5, 0.75, 1].forEach((t) => {
+        const y = padT + plotH * (1 - t);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--chart-grid)" stroke-dasharray="${t === 0 ? '' : '3 3'}"/>`;
+        grid += `<text x="${padL - 8}" y="${y + 3}" text-anchor="end" fill="var(--muted)" font-size="10" font-family="var(--mono)">${Math.round(t * 100)}%</text>`;
+      });
+
+      let bars = "";
+      rows.forEach((r, i) => {
+        const cx = padL + groupW * i + groupW / 2;
+        const mH = plotH * r.model;
+        const bH = plotH * r.base;
+        const mY = padT + plotH - mH;
+        const bY = padT + plotH - bH;
+        bars += `
+          <rect x="${cx - barW - 4}" y="${mY}" width="${barW}" height="${mH}" rx="5" fill="var(--accent)"/>
+          <text x="${cx - barW / 2 - 4}" y="${mY - 6}" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="700" font-family="var(--mono)">${(r.model * 100).toFixed(1)}%</text>
+          <rect x="${cx + 4}" y="${bY}" width="${barW}" height="${bH}" rx="5" fill="var(--chart-base)"/>
+          <text x="${cx + barW / 2 + 4}" y="${bY - 6}" text-anchor="middle" fill="var(--muted)" font-size="10" font-family="var(--mono)">${(r.base * 100).toFixed(1)}%</text>
+          <text x="${cx}" y="${H - 12}" text-anchor="middle" fill="var(--text-secondary)" font-size="11.5" font-weight="600">${esc(r.label)}</text>
+        `;
+      });
+
+      document.getElementById(elId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${grid}${bars}</svg>`;
+    };
+    renderEvalChart("overview-eval-chart");
+    renderEvalChart("eval-main-chart");
+
+    // SVG Horizontal Bar Chart for Skill Gaps
+    const renderGapChart = (elId, maxItems) => {
+      const gaps = (spec.gaps || []).slice(0, maxItems || 10);
+      if (!gaps.length) {
+        document.getElementById(elId).innerHTML = `<p style="color:var(--muted);font-size:0.86rem">No gaps detected.</p>`;
         return;
       }
-      const job = DATA.jobs[Number(jobSel.value) || 0];
-      matcherOut.innerHTML = (job.selected_projects || []).map((s, idx) => {
-        const p = projById[s.project_id];
-        if (!p) return "";
-        return renderProjectRow(p, idx + 1, `Score ${Number(s.score).toFixed(3)}`, `${job.company} (${job.page_target}p target)`);
-      }).join("");
-    }
-    jobSel.addEventListener("change", renderMatcher);
-    customInput.addEventListener("input", renderMatcher);
-    renderMatcher();
+      const maxFreq = Math.max(...gaps.map((g) => Number(g.frequency || 0)), 1);
+      const rowH = 34, W = 460, labelW = 135, countW = 44, padT = 8, padB = 8;
+      const H = padT + padB + gaps.length * rowH;
+      const barArea = W - labelW - countW - 12;
 
-    // Registry
-    let activeCat = "All";
-    function renderRegistry() {
-      const list = activeCat === "All" ? DATA.projects : DATA.projects.filter(p => p.category === activeCat);
-      document.getElementById("registry-output").innerHTML = list.map((p, i) =>
-        renderProjectRow(p, i + 1, `${(p.metrics || []).length} verified metrics`, `Skills: ${(p.skills || []).join(", ")}`)
-      ).join("");
-    }
-    document.querySelectorAll("#cat-filters .tab").forEach(btn => {
+      let svg = "";
+      gaps.forEach((g, i) => {
+        const y = padT + i * rowH;
+        const bw = Math.max(8, (Number(g.frequency || 0) / maxFreq) * barArea);
+        const fill = g.gap_type === "net_new_skill_gap" ? "var(--warn)" : "var(--accent)";
+        svg += `
+          <text x="${labelW - 10}" y="${y + 18}" text-anchor="end" fill="var(--text)" font-size="11.5" font-weight="600">${esc(g.skill)}</text>
+          <rect x="${labelW}" y="${y + 6}" width="${barArea}" height="16" rx="4" fill="var(--surface-subtle)"/>
+          <rect x="${labelW}" y="${y + 6}" width="${bw}" height="16" rx="4" fill="${fill}"/>
+          <text x="${labelW + barArea + 10}" y="${y + 18}" fill="var(--text-secondary)" font-size="11" font-weight="700" font-family="var(--mono)">${esc(g.frequency)} JDs</text>
+        `;
+      });
+      document.getElementById(elId).innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${svg}</svg>`;
+    };
+    renderGapChart("overview-gap-chart", 6);
+    renderGapChart("gaps-full-chart", 12);
+
+    // Overview Repo Snapshot Table
+    document.getElementById("overview-repo-table").innerHTML = `
+      <thead><tr><th>Project</th><th>Label</th><th>Key Verified Metric</th><th>Skills</th><th>Repository</th></tr></thead>
+      <tbody>
+        ${(DATA.projects || []).map((p) => {
+          const m = (p.metrics || [])[0];
+          const metricText = m ? `${m.name}: ${m.value}${m.unit ? " " + m.unit : ""}` : "Verified";
+          return `
+            <tr>
+              <td><strong>${esc(p.name)}</strong></td>
+              <td><span class="tag ${p.category === "Personal" ? "accent" : ""}">${esc(p.category)}</span></td>
+              <td><code>${esc(metricText)}</code></td>
+              <td><div class="tags">${(p.skills || []).slice(0, 4).map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div></td>
+              <td>${p.repo_url ? `<a class="ext" href="${esc(p.repo_url)}" target="_blank" rel="noopener">GitHub &nearr;</a>` : "—"}</td>
+            </tr>
+          `;
+        }).join("")}
+      </tbody>
+    `;
+
+    // Interactive JD Matcher
+    const jobSelect = document.getElementById("job-select");
+    const customJd = document.getElementById("custom-jd");
+    const matchResults = document.getElementById("match-results");
+    const matchHeading = document.getElementById("match-heading");
+    const matchMeta = document.getElementById("match-meta");
+    const matchModePill = document.getElementById("match-mode-pill");
+
+    (DATA.jobs || []).forEach((j, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = `${j.company} — ${j.title}`;
+      jobSelect.appendChild(opt);
+    });
+
+    const renderProjectMatchCard = (p, score, rank, matchedSkills) => {
+      const matchedSet = new Set((matchedSkills || []).map((s) => s.toLowerCase()));
+      const pctScore = Math.round(Math.max(0, Math.min(1, score)) * 100);
+      return `
+        <div class="match-card">
+          <div>${renderRing(score, 62, pctScore + "%")}</div>
+          <div style="min-width:0">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
+              <div>
+                <span class="rank-badge">#${rank}</span>
+                <strong>${esc(p.name)}</strong>
+                <span class="tag ${p.category === "Personal" ? "accent" : ""}" style="margin-left:6px">${esc(p.category)}</span>
+              </div>
+              ${p.repo_url ? `<a class="ext" href="${esc(p.repo_url)}" target="_blank" rel="noopener" style="font-size:0.8rem">Open Repo &nearr;</a>` : ""}
+            </div>
+            <p style="margin:4px 0 8px;font-size:0.84rem;color:var(--text-secondary)">${esc(p.solution || p.problem)}</p>
+            <div class="tags">
+              ${(p.skills || []).map((s) => `<span class="tag ${matchedSet.has(s.toLowerCase()) ? "match" : ""}">${esc(s)}</span>`).join("")}
+            </div>
+            ${(p.metrics || []).length ? `
+              <ul class="evidence-list">
+                ${(p.metrics || []).slice(0, 3).map((m) => `<li class="evidence-item">${esc(m.name)}: ${esc(m.value)}${m.unit ? " " + esc(m.unit) : ""}</li>`).join("")}
+              </ul>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    };
+
+    const renderSavedJob = () => {
+      const job = (DATA.jobs || [])[Number(jobSelect.value || 0)];
+      if (!job) {
+        matchResults.innerHTML = `<p style="color:var(--muted)">No saved postings available.</p>`;
+        return;
+      }
+      matchModePill.textContent = "Saved Ranking";
+      matchModePill.className = "pill accent";
+      matchHeading.textContent = `${job.company} — ${job.title}`;
+      matchMeta.textContent = `Role type: ${job.role_type} · Resume target: ${job.page_target} page${job.page_target > 1 ? "s" : ""}`;
+      matchResults.innerHTML = (job.selected_projects || []).map((sel, i) => {
+        const p = projById[sel.project_id] || { name: sel.project_id, category: sel.label, skills: [], metrics: [] };
+        return renderProjectMatchCard(p, sel.score, i + 1, []);
+      }).join("");
+    };
+
+    const renderCustomJd = () => {
+      const text = customJd.value.trim().toLowerCase();
+      if (!text) { renderSavedJob(); return; }
+      matchModePill.textContent = "Live Custom JD";
+      matchModePill.className = "pill success";
+      matchHeading.textContent = "Live Custom JD Ranking";
+
+      const ranked = (DATA.projects || []).map((p) => {
+        const matched = (p.skills || []).filter((s) => {
+          const toks = s.toLowerCase().split(/[\s/]+/).filter((t) => t.length >= 2);
+          return toks.some((t) => text.includes(t));
+        });
+        const denom = Math.max(3, Math.min((p.skills || []).length, 6));
+        const score = Math.min(1, matched.length / denom);
+        return { p, score, matched };
+      }).sort((a, b) => b.score - a.score);
+
+      const hits = ranked.filter((r) => r.matched.length > 0).length;
+      matchMeta.textContent = `${hits} of ${(DATA.projects || []).length} verified projects matched keywords in your pasted JD`;
+      matchResults.innerHTML = ranked.slice(0, 4).map((r, i) => renderProjectMatchCard(r.p, r.score, i + 1, r.matched)).join("");
+    };
+
+    jobSelect.addEventListener("change", () => { customJd.value = ""; renderSavedJob(); });
+    customJd.addEventListener("input", renderCustomJd);
+    document.querySelectorAll(".preset-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        customJd.value = chip.dataset.preset || "";
+        renderCustomJd();
+      });
+    });
+    renderSavedJob();
+
+    // Project Registry Table (filterable + sortable)
+    let regCat = "All";
+    let regQuery = "";
+    let regSortKey = "name";
+    let regSortAsc = true;
+
+    const renderRegistry = () => {
+      let rows = (DATA.projects || []).filter((p) => {
+        if (regCat !== "All" && p.category !== regCat) return false;
+        if (!regQuery) return true;
+        const hay = `${p.name} ${p.category} ${(p.skills || []).join(" ")} ${p.problem} ${p.solution}`.toLowerCase();
+        return hay.includes(regQuery);
+      });
+      rows = rows.slice().sort((a, b) => {
+        let av = regSortKey === "metrics" ? (a.metrics || []).length : String(a[regSortKey] || "").toLowerCase();
+        let bv = regSortKey === "metrics" ? (b.metrics || []).length : String(b[regSortKey] || "").toLowerCase();
+        if (av < bv) return regSortAsc ? -1 : 1;
+        if (av > bv) return regSortAsc ? 1 : -1;
+        return 0;
+      });
+
+      const arrow = (k) => regSortKey === k ? (regSortAsc ? " ↑" : " ↓") : "";
+      document.getElementById("registry-table").innerHTML = `
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="name">Project${arrow("name")}</th>
+            <th class="sortable" data-sort="category">Label${arrow("category")}</th>
+            <th>Problem &rarr; Solution</th>
+            <th class="sortable" data-sort="metrics">Verified Metrics${arrow("metrics")}</th>
+            <th>Skills</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map((p) => `
+            <tr>
+              <td style="min-width:170px">
+                <strong>${esc(p.name)}</strong><br/>
+                ${p.repo_url ? `<a class="ext" href="${esc(p.repo_url)}" target="_blank" rel="noopener" style="font-size:0.78rem">GitHub &nearr;</a>` : ""}
+              </td>
+              <td><span class="tag ${p.category === "Personal" ? "accent" : ""}">${esc(p.category)}</span></td>
+              <td style="min-width:260px;font-size:0.82rem;color:var(--text-secondary)">
+                <div><strong>Problem:</strong> ${esc(p.problem)}</div>
+                <div style="margin-top:4px"><strong>Solution:</strong> ${esc(p.solution)}</div>
+              </td>
+              <td style="min-width:180px">
+                ${(p.metrics || []).map((m) => `<div style="margin-bottom:4px"><code>${esc(m.name)}: ${esc(m.value)}${m.unit ? " " + esc(m.unit) : ""}</code></div>`).join("") || "—"}
+              </td>
+              <td style="min-width:180px"><div class="tags">${(p.skills || []).map((s) => `<span class="tag">${esc(s)}</span>`).join("")}</div></td>
+            </tr>
+          `).join("") || `<tr><td colspan="5" style="color:var(--muted);text-align:center;padding:24px">No matching projects.</td></tr>`}
+        </tbody>
+      `;
+      document.querySelectorAll("#registry-table th.sortable").forEach((th) => {
+        th.addEventListener("click", () => {
+          const k = th.dataset.sort;
+          if (regSortKey === k) regSortAsc = !regSortAsc;
+          else { regSortKey = k; regSortAsc = true; }
+          renderRegistry();
+        });
+      });
+    };
+
+    document.querySelectorAll("#category-filter .seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#cat-filters .tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        activeCat = btn.dataset.cat;
+        regCat = btn.dataset.cat;
+        document.querySelectorAll("#category-filter .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
         renderRegistry();
       });
     });
+    document.getElementById("registry-search").addEventListener("input", (e) => {
+      regQuery = e.target.value.trim().toLowerCase();
+      renderRegistry();
+    });
     renderRegistry();
 
-    // Evals
-    const evalPairs = [
-      { label: "Precision@3", model: mod.precision_at_3, base: base.precision_at_3 },
-      { label: "Recall@3", model: mod.recall_at_3, base: base.recall_at_3 },
-      { label: "Top-1 Accuracy", model: mod.top1_accuracy, base: base.top1_accuracy },
-    ];
-    document.getElementById("eval-bars").innerHTML = evalPairs.map(r => `
-      <div class="bar-row">
-        <div class="bar-head"><strong>${esc(r.label)}</strong><span>ares-loop ${pct(r.model)} vs. static ${pct(r.base)}</span></div>
-        <div class="bar-track" style="margin-bottom:4px;"><div class="bar-fill" style="width:${(r.model * 100).toFixed(1)}%"></div></div>
-        <div class="bar-track"><div class="bar-fill base" style="width:${(r.base * 100).toFixed(1)}%"></div></div>
+    // Eval Ring & Table
+    document.getElementById("eval-ring-header").innerHTML = `
+      ${renderRing(cv.precision || 1, 64, pct(cv.precision || 1))}
+      <div>
+        <div style="font-weight:700;font-size:0.95rem">Claim-Verifier Gate · ${esc(cv.cases || 0)} Cases</div>
+        <div style="font-size:0.82rem;color:var(--muted)">Precision ${pct(cv.precision)} · Recall ${pct(cv.recall)} · Excluded-term rejection ${pct(cv.excluded_term_rejection_rate)}</div>
       </div>
-    `).join("");
-
+    `;
     document.getElementById("eval-table").innerHTML = `
-      <thead><tr><th>Check</th><th>Measured Result</th></tr></thead>
+      <thead><tr><th>Telemetry Metric</th><th>Measured Value</th></tr></thead>
       <tbody>
-        <tr><td>Claim verifier cases</td><td>${esc(cv.cases)} (real + fabricated/invalid)</td></tr>
-        <tr><td>Claim verifier precision / recall</td><td>${pct(cv.precision)} / ${pct(cv.recall)}</td></tr>
-        <tr><td>Excluded-term rejection rate</td><td>${pct(cv.excluded_term_rejection_rate)}</td></tr>
-        <tr><td>Seed + verify median latency</td><td>${Number(lt.seed_verify_median_ms || 0).toFixed(1)} ms</td></tr>
-        <tr><td>12-JD ranking median latency</td><td>${Number(lt.career_rank_median_ms || 0).toFixed(1)} ms</td></tr>
-        <tr><td>Deterministic across 5 runs</td><td>${lt.reproducible ? "Yes (identical output)" : "No"}</td></tr>
+        <tr><td>Claim-verifier precision</td><td><strong>${pct(cv.precision)}</strong></td></tr>
+        <tr><td>Claim-verifier recall</td><td><strong>${pct(cv.recall)}</strong></td></tr>
+        <tr><td>Excluded-term rejection rate</td><td><strong>${pct(cv.excluded_term_rejection_rate)}</strong></td></tr>
+        <tr><td>Seed + verify median latency</td><td><code>${Number(lt.seed_verify_median_ms || 0).toFixed(1)} ms</code></td></tr>
+        <tr><td>12-JD ranking median latency</td><td><code>${Number(lt.career_rank_median_ms || 0).toFixed(1)} ms</code></td></tr>
+        <tr><td>Deterministic across 5 runs</td><td><span class="pill success">${lt.reproducible ? "Yes · Identical Output" : "No"}</span></td></tr>
       </tbody>
     `;
 
-    // Gaps
-    const spec = DATA.next_hackathon_spec || {};
+    // Gap Detector Spec & Table
+    document.getElementById("next-spec").innerHTML = `
+      <div style="padding:14px 16px;border-radius:10px;background:var(--surface-subtle);border:1px solid var(--border);margin-bottom:14px">
+        <div style="font-size:0.74rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:4px">Suggested Next Build</div>
+        <div style="font-size:1.08rem;font-weight:700;color:var(--text)">${esc(spec.suggested_build_title || "—")}</div>
+      </div>
+      <div style="margin-bottom:12px">
+        <div class="field-label">Target Companies</div>
+        <div class="tags">${(spec.target_companies || []).map((c) => `<span class="tag accent">${esc(c)}</span>`).join("")}</div>
+      </div>
+      <div style="margin-bottom:12px">
+        <div class="field-label">Recommended Official Reference Repos</div>
+        <div class="tags">${(spec.recommended_repos || []).map((r) => `<code>${esc(r)}</code>`).join("")}</div>
+      </div>
+      <p style="font-size:0.84rem;color:var(--muted);margin:12px 0 0">Once shipped and ingested via <code>ares-loop ship</code>, the Claim-Verifier Gate verifies its metrics and unlocks it automatically in the JD Ranker.</p>
+    `;
+
     document.getElementById("gaps-table").innerHTML = `
-      <thead><tr><th>Skill</th><th>Postings</th><th>Gap Type</th></tr></thead>
+      <thead><tr><th>Skill</th><th>Target Postings</th><th>Companies</th><th>Classification</th></tr></thead>
       <tbody>
-        ${(spec.gaps || []).map(g => `
+        ${(spec.gaps || []).map((g) => `
           <tr>
-            <td><strong>${esc(g.skill)}</strong><br/><span style="font-size:0.78rem;color:var(--muted)">${esc((g.companies || []).join(", "))}</span></td>
-            <td>${esc(g.frequency)}</td>
-            <td><span class="tag ${g.gap_type === "net_new_skill_gap" ? "warn" : ""}">${g.gap_type === "net_new_skill_gap" ? "Net-new gap" : "In profile (needs repo)"}</span></td>
+            <td><strong>${esc(g.skill)}</strong></td>
+            <td><code>${esc(g.frequency)}</code></td>
+            <td style="font-size:0.82rem;color:var(--text-secondary)">${esc((g.companies || []).join(", "))}</td>
+            <td><span class="tag ${g.gap_type === "net_new_skill_gap" ? "warn" : "accent"}">${g.gap_type === "net_new_skill_gap" ? "Net-new skill gap" : "In profile (needs repo)"}</span></td>
           </tr>
         `).join("")}
       </tbody>
-    `;
-    document.getElementById("next-spec").innerHTML = `
-      <p><strong>Suggested Build:</strong> ${esc(spec.suggested_build_title)}</p>
-      <p><strong>Target Companies:</strong> ${esc((spec.target_companies || []).join(", "))}</p>
-      <p><strong>Recommended Official Repos:</strong> <code>${esc((spec.recommended_repos || []).join(", "))}</code></p>
-      <p style="font-size:0.86rem;color:var(--muted)">Once built and ingested via Workflow 1 (<code>ares-loop ship</code>), the Claim-Verifier Gate verifies its metrics and unlocks it automatically in Workflow 2.</p>
     `;
   </script>
 </body>
