@@ -197,6 +197,7 @@ class SkillGap(_Record):
     job_ids: list[str]
     companies: list[str]
     in_candidate_profile: bool = False
+    gap_type: str = "net_new_skill_gap"
 
     def __post_init__(self) -> None:
         _req_str(self, "skill")
@@ -205,6 +206,8 @@ class SkillGap(_Record):
         _str_list(self, "job_ids")
         _str_list(self, "companies")
         _bool(self, "in_candidate_profile")
+        if self.gap_type not in ("net_new_skill_gap", "unrepresented_in_verified_repos"):
+            raise SchemaError(f"SkillGap.gap_type invalid: {self.gap_type!r}")
 
 
 @dataclass(frozen=True)

@@ -298,12 +298,17 @@ def detect_gaps(jobs: list[JobPosting], cards: list[ProjectCard], top_n: int = 6
             job_ids=sorted(v["jobs"]),
             companies=sorted(v["companies"]),
             in_candidate_profile=skill in CANDIDATE_PROFILE_SKILLS,
+            gap_type=("unrepresented_in_verified_repos" if skill in CANDIDATE_PROFILE_SKILLS else "net_new_skill_gap"),
         )
         for skill, v in counter.items()
     ]
-    gaps.sort(key=lambda g: (-g.frequency, g.skill))
-    top = gaps[:top_n]
-    missing = [g.skill for g in top]
+    gaps.sort(key=lambda g: (g.gap_type != "net_new_skill_gap", -g.frequency, g.skill))
+    # Top net-new gaps drive the next build; skills Kevin already has in his confirmed
+    # profile are appended afterwards, labeled, so they are visible but not "missing".
+    net_new = [g for g in gaps if g.gap_type == "net_new_skill_gap"]
+    unrepresented = [g for g in gaps if g.gap_type == "unrepresented_in_verified_repos"]
+    top = net_new[:top_n] + unrepresented
+    missing = [g.skill for g in net_new[:top_n]]
     hints: list[str] = []
     for s in missing:
         for h in REPO_HINTS.get(s, []):
@@ -315,7 +320,7 @@ def detect_gaps(jobs: list[JobPosting], cards: list[ProjectCard], top_n: int = 6
     anchor = next((s for s in missing if s in BUILD_TITLES), missing[0] if missing else "evaluation")
     title = "Next hackathon build: " + BUILD_TITLES.get(anchor, f"{anchor} proof-point project")
     criteria = [
-        f"Public repo demonstrates: {', '.join(missing) or 'n/a'}",
+        f"Public repo demonstrates these net-new gaps: {', '.join(missing) or 'n/a'}",
         "Every headline metric stored as a VerifiedMetric with evidence_file + evidence_quote "
         "that passes the claim verifier",
         "GitHub Actions CI runs tests on every push; README states problem, solution, and measured results",
@@ -333,8 +338,10 @@ def detect_gaps(jobs: list[JobPosting], cards: list[ProjectCard], top_n: int = 6
         gaps=top,
         rationale=(
             "Skills required by target postings that no verified project in the registry demonstrates, "
-            "ranked by number of postings. 'in_candidate_profile' marks skills Kevin has verified work "
-            "experience in but no portfolio project yet proves."
+            "ranked with net-new skill gaps first, then by number of postings. gap_type "
+            "'unrepresented_in_verified_repos' means Kevin already has the skill in his verified "
+            "candidate profile (work experience) but no verified repo demonstrates it yet; "
+            "'net_new_skill_gap' means neither the verified repos nor his confirmed profile show it."
         ),
     )
 
@@ -348,12 +355,18 @@ def spec_markdown(spec: NextHackathonSpec) -> str:
         spec.rationale,
         "",
         "## Top skill gaps",
-        "| Skill | Postings requiring it | Companies | In candidate profile (work experience) |",
+        "| Skill | Postings requiring it | Companies | Gap type |",
         "|---|---:|---|---|",
     ]
     for g in spec.gaps:
         lines.append(
-            f"| {g.skill} | {g.frequency} | {', '.join(g.companies)} | {'yes' if g.in_candidate_profile else 'no'} |"
+            f"| {g.skill} | {g.frequency} | {', '.join(g.companies)} | "
+            + (
+                "unrepresented in verified repos (in confirmed profile)"
+                if g.gap_type == "unrepresented_in_verified_repos"
+                else "net-new skill gap"
+            )
+            + " |"
         )
     lines += ["", "## Target companies", ", ".join(spec.target_companies), "", "## Acceptance criteria"]
     lines += [f"- {c}" for c in spec.acceptance_criteria]

@@ -88,8 +88,8 @@ See `evals/EVAL_SUMMARY.md` and `evals/eval_report.json`. Measured on 2026-12-20
 | Matching precision@3 over 12 real postings | matcher 0.6945 vs naive static order 0.4167 |
 | Matching recall@3 | matcher 0.9444 vs naive 0.625 |
 | Top-1 relevance | matcher 0.8333 vs naive 0.5 |
-| Seed + verify registry (median of 5 runs) | 30.205 ms |
-| Rank all 12 jobs (median) | 3.532 ms (timings vary slightly between runs) |
+| Seed + verify registry (median of 5 runs) | 34.679 ms |
+| Rank all 12 jobs (median) | 3.583 ms (timings vary slightly between runs) |
 | Deterministic across 5 runs | true |
 
 Caveats: the 12 relevance label sets in `evals/jd_relevance_labels.json` were hand-labeled by a single
@@ -97,7 +97,7 @@ annotator, so matching scores are indicative. Precision@3 is capped when a job h
 relevant projects (the two Android roles have one). The fabricated claims are deterministic mutations
 of real metrics, not LLM outputs. Job postings in `data/target_jobs.json` are real postings copied from
 saved job-report snapshots; required/preferred skills are extracted deterministically by keyword rules,
-which can be noisy (for example "Research" also matches "research root causes").
+which can still be noisy; see "Gap Detector keyword rules" below.
 
 ## Repository layout
 
@@ -111,3 +111,17 @@ tests/            pytest suite
 
 ## License
 MIT
+
+## Gap Detector keyword rules (updated 2026-12-20)
+
+- "Research" is now "ML / AI research" and only matches genuine ML/AI research signals
+  (research scientist/intern/engineer, student researcher, foundational research, NeurIPS/ICML/ICLR/
+  CVPR/ACL, ablation study, novel architecture, publishing papers, experimental research). Phrases such
+  as "research root causes", "market research", "user research", and "vulnerability research" do not count.
+- Other tightened rules: `Java` no longer matches inside `JavaScript`; `APIs` ignores "collaborating with
+  backend teams"; `Low-level / performance` ignores generic "low-latency" and marketing "high-performance";
+  `Testing` ignores A/B tests and hypothesis testing; `Real-time systems` ignores "real-time metrics"
+  dashboards; `Mobile development` ignores Google's generic "UI design and mobile" area list.
+- Each gap carries a `gap_type`: `net_new_skill_gap` (not shown by verified repos or Kevin's confirmed
+  profile) or `unrepresented_in_verified_repos` (already in his confirmed profile, e.g. SQL with 2.5 yrs,
+  but not demonstrated by a verified repo). Net-new gaps are listed first and drive the suggested build.

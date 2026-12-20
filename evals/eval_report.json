@@ -56,26 +56,26 @@
   },
   "latency_and_reproducibility": {
     "claim_benchmark_verification": {
-      "max_ms": 65.923,
-      "median_ms": 64.565,
-      "min_ms": 64.076
+      "max_ms": 68.27,
+      "median_ms": 65.047,
+      "min_ms": 64.442
     },
     "environment": {
       "platform": "Linux",
       "python": "3.12.16"
     },
-    "output_sha256": "1bb7d8b90f33d685da837e433f87c8152153e8f2cafee5e130f10ea42bb81e49",
+    "output_sha256": "70a5089148e92b8ae932ca74ba16bca46b372b811363c3bbba45b1578cffc28f",
     "rank_all_jobs": {
-      "max_ms": 3.618,
-      "median_ms": 3.532,
-      "min_ms": 3.48
+      "max_ms": 3.708,
+      "median_ms": 3.583,
+      "min_ms": 3.559
     },
     "reproducible": true,
     "runs": 5,
     "seed_registry_including_claim_verification": {
-      "max_ms": 30.814,
-      "median_ms": 30.205,
-      "min_ms": 29.506
+      "max_ms": 37.74,
+      "median_ms": 34.679,
+      "min_ms": 32.778
     }
   },
   "matching": {
@@ -262,8 +262,8 @@
         "model_top1_relevant": true,
         "model_top3": [
           "starpulse-qnx",
-          "gemma-pii-shield",
-          "beacon-new-york-city-plus"
+          "beacon-new-york-city-plus",
+          "nfl-big-data-bowl-2027"
         ],
         "naive_precision_at_3": 0.3333,
         "naive_recall_at_3": 1.0,
@@ -288,7 +288,7 @@
         "model_top3": [
           "starpulse-qnx",
           "beacon-new-york-city-plus",
-          "gemma-pii-shield"
+          "nfl-big-data-bowl-2027"
         ],
         "naive_precision_at_3": 0.6667,
         "naive_recall_at_3": 1.0,
@@ -363,8 +363,8 @@
         "model_recall_at_3": 1.0,
         "model_top1_relevant": true,
         "model_top3": [
-          "gemma-pii-shield",
           "beacon-new-york-city-plus",
+          "gemma-pii-shield",
           "nfl-big-data-bowl-2027"
         ],
         "naive_precision_at_3": 0.3333,

@@ -60,7 +60,7 @@ def cmd_career(args: argparse.Namespace) -> int:
     spec = summary["next_hackathon_spec"]
     print("\nNext hackathon spec:", spec["suggested_build_title"])
     for g in spec["gaps"]:
-        print(f"  - {g['skill']}: {g['frequency']} posting(s) {g['companies']}")
+        print(f"  - {g['skill']}: {g['frequency']} posting(s) {g['companies']} [{g['gap_type']}]")
     print("Workflow state:", summary["workflow_state"])
     return 0
 

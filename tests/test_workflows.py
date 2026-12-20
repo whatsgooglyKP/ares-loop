@@ -101,8 +101,10 @@ def test_gap_detector_emits_spec(seeded, tmp_path):
     jobs = load_jobs(JOBS)
     spec = detect_gaps(jobs, cards)
     assert spec.missing_skills and spec.missing_skills[0] != "n/a"
-    freqs = [g.frequency for g in spec.gaps]
-    assert freqs == sorted(freqs, reverse=True)
+    net_new = [g.frequency for g in spec.gaps if g.gap_type == "net_new_skill_gap"]
+    assert net_new == sorted(net_new, reverse=True)
+    kinds = [g.gap_type for g in spec.gaps]
+    assert kinds == sorted(kinds, key=lambda k: k != "net_new_skill_gap")
     assert "Python" not in spec.missing_skills and "Android" not in spec.missing_skills
     summary = run_career(JOBS, cards, tmp_path / "career")
     assert (tmp_path / "career" / "next_hackathon_spec.json").exists()

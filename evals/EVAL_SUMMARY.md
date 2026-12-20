@@ -35,16 +35,16 @@ All numbers below are measured by the eval command.
 | Google - Software Engineer, AI/ML, Technical Delivery, Google Public Sector | 305hackshells-empowher, gemma-pii-shield | starpulse-qnx, gemma-pii-shield, 305hackshells-empowher | 0.6667 | 0.3333 |
 | xAI - Summer 2027 Software Engineering Internship/Co-op | beacon-new-york-city-plus, starpulse-qnx | starpulse-qnx, beacon-new-york-city-plus, gemma-pii-shield | 0.6667 | 0.6667 |
 | xAI - Software Engineer, Training/Inference (C++) | gemma-pii-shield, starpulse-qnx | starpulse-qnx, gemma-pii-shield, udacity-pytorch-cifar10-classifier | 0.6667 | 0.3333 |
-| xAI - Mobile Android Engineer | starpulse-qnx | starpulse-qnx, gemma-pii-shield, beacon-new-york-city-plus | 0.3333 | 0.3333 |
-| SpaceX - Software Engineer, Ground Network (Starlink) | beacon-new-york-city-plus, starpulse-qnx | starpulse-qnx, beacon-new-york-city-plus, gemma-pii-shield | 0.6667 | 0.6667 |
+| xAI - Mobile Android Engineer | starpulse-qnx | starpulse-qnx, beacon-new-york-city-plus, nfl-big-data-bowl-2027 | 0.3333 | 0.3333 |
+| SpaceX - Software Engineer, Ground Network (Starlink) | beacon-new-york-city-plus, starpulse-qnx | starpulse-qnx, beacon-new-york-city-plus, nfl-big-data-bowl-2027 | 0.6667 | 0.6667 |
 | SpaceX - Data Engineer, Ground Network Engineering (Gateway) | beacon-new-york-city-plus, nfl-big-data-bowl-2027, starpulse-qnx | starpulse-qnx, beacon-new-york-city-plus, nfl-big-data-bowl-2027 | 1.0 | 0.6667 |
 | Amazon - Business Intelligence Engineer Internship - 2027 (US) | beacon-new-york-city-plus, nfl-big-data-bowl-2027 | beacon-new-york-city-plus, nfl-big-data-bowl-2027, gemma-pii-shield | 0.6667 | 0.3333 |
-| Zoox - Data Scientist Intern [Summer 2027] | beacon-new-york-city-plus, gemma-pii-shield, nfl-big-data-bowl-2027 | gemma-pii-shield, beacon-new-york-city-plus, nfl-big-data-bowl-2027 | 1.0 | 0.3333 |
+| Zoox - Data Scientist Intern [Summer 2027] | beacon-new-york-city-plus, gemma-pii-shield, nfl-big-data-bowl-2027 | beacon-new-york-city-plus, gemma-pii-shield, nfl-big-data-bowl-2027 | 1.0 | 0.3333 |
 | Neuralink - Machine Learning Engineer Intern | 305hackshells-empowher, gemma-pii-shield, udacity-pytorch-cifar10-classifier | 305hackshells-empowher, beacon-new-york-city-plus, gemma-pii-shield | 0.6667 | 0.3333 |
 
 ## (c) Latency and reproducibility
 - Runs: 5
-- Seed registry + claim verification: median 30.205 ms
-- Rank all jobs: median 3.532 ms
-- Verify claim benchmark: median 64.565 ms
-- Deterministic across runs: True (sha256 1bb7d8b90f33d685...)
+- Seed registry + claim verification: median 34.679 ms
+- Rank all jobs: median 3.583 ms
+- Verify claim benchmark: median 65.047 ms
+- Deterministic across runs: True (sha256 70a5089148e92b8a...)

@@ -9,7 +9,7 @@ TAXONOMY: dict[str, str] = {
     "Python": r"python",
     "C++": r"c\+\+",
     "C": r"(?<![\w+.])C(?=\s*(?:,|/|\)|$|\bor\b|\band\b))",
-    "Java": r"\bjava\b",
+    "Java": r"\bjava\b(?!script)",
     "Go": r"\bgolang\b|\bGo\b(?= programming|,| or|/)",
     "Rust": r"\brust\b",
     "Kotlin": r"kotlin",
@@ -20,21 +20,27 @@ TAXONOMY: dict[str, str] = {
     "Node.js": r"node\.js|nodejs",
     "Android": r"android",
     "iOS": r"\bios\b",
-    "Mobile development": r"\bmobile\b",
+    "Mobile development": r"(?<!ui design and )\bmobile\b|\bmobile (?:development|apps?|engineering)",
     "SQL": r"\bsql\b",
     "NoSQL / databases": r"nosql|database",
     "Data pipelines": r"data pipelines?|etl|elt\b|data engineering",
     "Distributed systems": r"distributed (?:systems|computing|training)",
-    "Real-time systems": r"real[- ]time",
+    "Real-time systems": r"real[- ]time (?:systems?|processing|operating|constraints|computing|embedded)",
     "Embedded systems": r"embedded",
-    "Low-level / performance": r"low[- ]level|performance optimi[sz]ation|high[- ]performance|latency",
+    "Low-level / performance": (
+        r"low[- ]level|performance optimi[sz]ation|performance engineering|systems performance"
+        r"|tail latency|profil(?:ing|er)"
+    ),
     "GPU / CUDA": r"\bcuda\b|\bgpus?\b",
     "Linux": r"\blinux\b|unix",
     "Kubernetes / Docker": r"kubernetes|\bdocker\b|container",
     "Cloud": r"\bcloud\b|\bgcp\b|\baws\b|azure",
     "BigQuery": r"bigquery",
     "CI/CD": r"ci/cd|continuous integration",
-    "Testing": r"unit test|testing|\btests\b",
+    "Testing": (
+        r"unit[- ]test|integration[- ]test|automated test|test automation|testing frameworks?"
+        r"|software testing|debugging, performance optimi[sz]ation and testing"
+    ),
     "Machine learning": r"machine learning|\bml\b",
     "Deep learning": r"deep learning|neural network",
     "PyTorch": r"pytorch",
@@ -55,9 +61,16 @@ TAXONOMY: dict[str, str] = {
         r"optimi[sz]ation (?:systems|engines|problems)|numerical optimi[sz]ation"
         r"|algorithmic foundations of optimi[sz]ation"
     ),
-    "Research": r"\bresearch\b",
+    "ML / AI research": (
+        r"\bresearch (?:scientist|intern(?:ship)?|engineer|papers?|publications?|experience)\b"
+        r"|\bstudent researcher\b|\bfoundational research\b|\b(?:ml|ai|machine learning) research\b"
+        r"|\bresearch (?:in|on) (?:ml|ai|machine learning|deep learning|scaling)\b"
+        r"|\b(?:neurips|icml|iclr|cvpr|iccv|acl|emnlp)\b|\bablation stud(?:y|ies)\b"
+        r"|\bnovel architectures?\b|\bpublish(?:ing)? (?:papers|research)\b|\bexperimental research\b"
+        r"|\bresearch projects? focused on"
+    ),
     "Publications": r"publication|published|peer[- ]reviewed",
-    "APIs": r"\bapis?\b|backend",
+    "APIs": r"\bapis?\b|\bbackend (?:services?|development|experience|engineering|systems?)\b|\brest/grpc\b",
     "Security / privacy": r"security|privacy(?! notice)",
 }
 
