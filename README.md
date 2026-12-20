@@ -1,5 +1,9 @@
 # ares-loop
 
+[![CI](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml/badge.svg)](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml) [![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-2563eb)](https://whatsgooglykp.github.io/ares-loop/)
+
+**Live interactive dashboard:** [https://whatsgooglykp.github.io/ares-loop/](https://whatsgooglykp.github.io/ares-loop/) (auto-built on every push to `main` via GitHub Actions).
+
 A closed-loop, two-workflow agent that turns finished hackathon builds into verified project cards,
 demo-video edit plans, and tailored career outputs, then uses target job postings to decide what to
 build next.

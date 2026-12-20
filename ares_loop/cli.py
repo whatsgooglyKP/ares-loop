@@ -1,4 +1,4 @@
-"""Command-line interface: seed, ship, career, eval."""
+"""Command-line interface: seed, ship, career, eval, pages."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from .eval_harness import run_eval
+from .pages_builder import build_pages
 from .registry import ProjectRegistry
 from .schema import ProjectCard
 from .seed import DEFAULT_CLONES, PACKAGE_ROOT, seed_registry
@@ -77,6 +78,19 @@ def cmd_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+
+
+def cmd_pages(args: argparse.Namespace) -> int:
+    index_path = build_pages(
+        registry_json=Path(args.registry_json),
+        career_json=Path(args.career_json),
+        eval_json=Path(args.eval_json),
+        out_dir=Path(args.out),
+    )
+    print(f"Wrote static GitHub Pages dashboard to {index_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ares-loop", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -105,6 +119,13 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--clones", default=str(DEFAULT_CLONES))
     s.add_argument("--out", default=str(PACKAGE_ROOT / "evals"))
     s.set_defaults(func=cmd_eval)
+
+    pg = sub.add_parser("pages", help="build the static GitHub Pages dashboard")
+    pg.add_argument("--registry-json", default=str(DATA / "project_registry.json"))
+    pg.add_argument("--career-json", default=str(OUT / "career" / "career_result.json"))
+    pg.add_argument("--eval-json", default=str(PACKAGE_ROOT / "evals" / "eval_report.json"))
+    pg.add_argument("--out", default=str(PACKAGE_ROOT / "site"))
+    pg.set_defaults(func=cmd_pages)
     return p
 
 

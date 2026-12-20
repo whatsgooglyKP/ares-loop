@@ -1,0 +1,52 @@
+name: pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch Kevin's public flagship repos (read-only evidence clones)
+        run: |
+          mkdir -p clones
+          for r in starpulse-qnx gemma-pii-shield NFL-Big-Data-Bowl-2027-Combine-Testing.v1 beacon-new-york-city-plus 305HACKSHELLS-September2026 Udacity-ML-PyTorch-Image-Classifier-Project; do
+            git clone --quiet "https://github.com/whatsgooglyKP/$r.git" "clones/$r"
+          done
+      - name: Generate verified artifacts and static dashboard
+        env:
+          ARES_CLONES_DIR: ${{ github.workspace }}/clones
+        run: |
+          python -m ares_loop.cli seed
+          python -m ares_loop.cli career --jobs data/target_jobs.json
+          python -m ares_loop.cli eval
+          python -m ares_loop.cli pages --out site
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
