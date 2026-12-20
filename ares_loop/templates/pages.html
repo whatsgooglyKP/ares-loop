@@ -643,6 +643,102 @@
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
 
+    
+    /* Interactive Agent Graph */
+    .graph-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 16px;
+      align-items: start;
+    }
+    .graph-stage {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      overflow-x: auto;
+    }
+    .graph-svg {
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      display: block;
+    }
+    .g-node {
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .g-node:hover .g-box {
+      stroke: var(--accent);
+      stroke-width: 2;
+    }
+    .g-node.selected .g-box {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      filter: drop-shadow(0 4px 10px rgba(37, 99, 235, 0.22));
+    }
+    .g-node.active-step .g-box {
+      stroke: var(--success);
+      stroke-width: 2.8;
+      filter: drop-shadow(0 0 12px rgba(5, 150, 105, 0.35));
+    }
+    .g-node.blocked-step .g-box {
+      stroke: var(--warn);
+      stroke-width: 2.8;
+      filter: drop-shadow(0 0 12px rgba(217, 119, 6, 0.35));
+    }
+    .g-edge {
+      fill: none;
+      stroke: var(--border-strong);
+      stroke-width: 1.8;
+      transition: stroke 0.18s ease, stroke-width 0.18s ease, opacity 0.18s ease;
+    }
+    .g-edge.dashed { stroke-dasharray: 5 4; }
+    .g-edge.highlight {
+      stroke: var(--accent);
+      stroke-width: 2.6;
+      opacity: 1;
+    }
+    .g-edge.active-edge {
+      stroke: var(--success);
+      stroke-width: 3;
+      opacity: 1;
+    }
+    .g-edge.blocked-edge {
+      stroke: var(--warn);
+      stroke-width: 3;
+      opacity: 1;
+    }
+    .g-edge.dimmed { opacity: 0.28; }
+    .trace-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .inspector-kv {
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .inspector-kv div { margin-bottom: 6px; }
+    .inspector-kv div:last-child { margin-bottom: 0; }
+    @media (max-width: 1080px) {
+      .graph-layout { grid-template-columns: 1fr; }
+    }
+
     /* Responsive */
     @media (max-width: 1024px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -689,6 +785,13 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
             Overview
           </span>
+        </button>
+        <button class="nav-btn" data-view="graph">
+          <span class="nav-btn-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="12" cy="18" r="3"/><path d="M8.5 7.5l2.5 8M15.5 7.5l-2.5 8M9 6h6"/></svg>
+            Agent Graph
+          </span>
+          <span class="nav-count">10</span>
         </button>
         <button class="nav-btn" data-view="matcher">
           <span class="nav-btn-left">
@@ -827,6 +930,59 @@
             </div>
             <div class="table-wrap">
               <table id="overview-repo-table"></table>
+            </div>
+          </div>
+        </section>
+
+                <!-- VIEW: AGENT GRAPH -->
+        <section class="view" id="view-graph">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">Interactive Multi-Agent State Graph</h1>
+              <p class="page-desc">LangGraph-style orchestration view of Project Ares: click any agent or gate to inspect its state contract, or simulate a closed-loop run.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="icon-btn primary" id="graph-play-happy" type="button">Play Verified Loop</button>
+              <button class="icon-btn" id="graph-play-blocked" type="button">Simulate Blocked Claim</button>
+              <button class="icon-btn" id="graph-reset" type="button">Reset</button>
+            </div>
+          </div>
+
+          <div class="graph-layout">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title">StateGraph · Nodes, Conditional Gates &amp; Feedback Loop</h2>
+                  <p class="card-sub">Deterministic Python stdlib runtime modeled as an explicit state graph</p>
+                </div>
+                <span class="pill accent">Clickable Nodes</span>
+              </div>
+              <div class="legend">
+                <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>Agent / Workflow Node</span>
+                <span class="legend-item"><span class="swatch" style="background:var(--success)"></span>Deterministic Gate (PASS)</span>
+                <span class="legend-item"><span class="swatch" style="background:var(--warn)"></span>Fail-Closed / Human Gate</span>
+              </div>
+              <div class="graph-stage" id="agent-graph-stage"></div>
+              <div class="trace-box" id="graph-trace">
+                <span>Click any node to inspect its inputs, outputs, and verified repos—or press <strong>Play Verified Loop</strong>.</span>
+                <span class="pill" id="graph-step-pill">Idle</span>
+              </div>
+            </div>
+
+            <div class="card" id="graph-inspector">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="insp-title">Claim-Verifier Gate</h2>
+                  <p class="card-sub" id="insp-type">Deterministic Guardrail Node</p>
+                </div>
+                <span class="pill success" id="insp-badge">Active</span>
+              </div>
+              <p id="insp-desc" style="font-size:0.86rem;color:var(--text-secondary);margin:0 0 10px"></p>
+              <div class="inspector-kv" id="insp-kv"></div>
+              <div style="margin-top:12px">
+                <div class="field-label">State Outputs / Owned Assets</div>
+                <div class="tags" id="insp-tags"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -1030,6 +1186,7 @@
     // Navigation
     const VIEW_TITLES = {
       overview: "Overview",
+      graph: "Agent Graph",
       matcher: "Interactive JD Matcher",
       registry: "Project Registry",
       eval: "Eval Benchmarks",
@@ -1412,6 +1569,228 @@
         `).join("")}
       </tbody>
     `;
+
+    // Interactive LangGraph-style Agent Graph
+    const GRAPH_NODES = [
+      {
+        id: "crew_grok", x: 24, y: 26, w: 156, h: 66, kind: "agent",
+        title: "Grok Bot", sub: "Core Engine & CI", badge: "Owner", badgeTone: "accent",
+        desc: "Orchestrates ares-loop, hardens general repositories, generates static GitHub Pages + walkthrough media, and enforces exclusion guards.",
+        inputs: "Local repo clones, test suites, JD targets",
+        outputs: "ares-loop engine, CI workflows, live dashboard",
+        tags: ["ares-loop", "305 HackShells", "Udacity PyTorch", "60/60 tests"],
+      },
+      {
+        id: "crew_google", x: 200, y: 26, w: 156, h: 66, kind: "agent",
+        title: "Google Prize", sub: "Google & GCP Repos", badge: "Specialist", badgeTone: "accent",
+        desc: "Owns Google-aligned engineering repos, Gemini/Gemma hackathon builds, and CI hardening for Google Prize portfolio entries.",
+        inputs: "Repo audits, Google/ML engineering rubrics",
+        outputs: "Merged CI PRs on gemma-pii-shield & BEACON+ NYC",
+        tags: ["gemma-pii-shield", "BEACON+ NYC", "CI Green"],
+      },
+      {
+        id: "crew_x", x: 376, y: 26, w: 156, h: 66, kind: "agent",
+        title: "X PRIZE", sub: "Systems & X Launch", badge: "Specialist", badgeTone: "accent",
+        desc: "Owns systems/QNX/xAI/SpaceX positioning and staged PR #1 CI hardening on starpulse-qnx while keeping main frozen for QNX judging.",
+        inputs: "QNX repo benchmarks, SpaceX/xAI JDs",
+        outputs: "starpulse-qnx PR #1 (green), X launch copy",
+        tags: ["starpulse-qnx", "PR #1 Green", "Judging Freeze"],
+      },
+      {
+        id: "crew_nfl", x: 552, y: 26, w: 164, h: 66, kind: "agent",
+        title: "Nfl Big Data Bowler", sub: "Stats & Kaggle Repo", badge: "Specialist", badgeTone: "accent",
+        desc: "Owns statistical modeling and CI hardening on NFL-Big-Data-Bowl-2027 via PR #1 without mutating main during competition evaluation.",
+        inputs: "Combine & tracking datasets, pytest suite",
+        outputs: "NFL BDB 2027 PR #1 (green)",
+        tags: ["NFL BDB 2027", "PR #1 Green", "Kaggle Safe"],
+      },
+      {
+        id: "wf1", x: 84, y: 156, w: 210, h: 68, kind: "workflow",
+        title: "Workflow 1 · Shipper", sub: "workflow1_shipper.py", badge: "Ingest", badgeTone: "accent",
+        desc: "Scans verified local clones, extracts Problem -> Solution cards and candidate metrics, and submits every claim to the deterministic gate.",
+        inputs: "Specialist repo commits + README/test artifacts",
+        outputs: "Candidate ProjectCard + VerifiedMetric records",
+        tags: ["Python stdlib", "0 runtime deps", "Deterministic"],
+      },
+      {
+        id: "gate_claim", x: 348, y: 156, w: 210, h: 68, kind: "gate",
+        title: "Claim-Verifier Gate", sub: "claim_verifier.py", badge: "100% Acc", badgeTone: "success",
+        desc: "Hard deterministic gate: checks every numeric claim against repo files and blocks excluded terms before anything enters the registry.",
+        inputs: "Candidate metrics + repo filesystem evidence",
+        outputs: "PASS -> Verified Registry | FAIL -> Blocked",
+        tags: [`${cv.cases || 139} cases`, "0 hallucinations", "Exclusion guard"],
+      },
+      {
+        id: "blocked", x: 604, y: 156, w: 120, h: 68, kind: "warn",
+        title: "Blocked", sub: "Fail-Closed", badge: "Guard", badgeTone: "warn",
+        desc: "Fail-closed terminal branch (BLOCKED_UNVERIFIED_CLAIMS). Forces evidence repair in the repo rather than letting ungrounded claims ship.",
+        inputs: "Rejected metric or excluded term hit",
+        outputs: "Actionable repair signal back to repo owner",
+        tags: ["Fail-Closed", "Zero Fabrications"],
+      },
+      {
+        id: "registry", x: 84, y: 290, w: 210, h: 68, kind: "gate",
+        title: "Verified Registry", sub: "SQLite + JSON Store", badge: `${(DATA.projects || []).length} Repos`, badgeTone: "success",
+        desc: "Single source of truth for verified project cards, explicit Personal/Student labels, skills, and grounded evidence metrics.",
+        inputs: "Gate-approved project cards",
+        outputs: "Typed project index for Workflow 2 & Pages",
+        tags: ["SQLite", "JSON", `${totalMetrics} verified metrics`],
+      },
+      {
+        id: "wf2", x: 348, y: 290, w: 210, h: 68, kind: "workflow",
+        title: "Workflow 2 · Career", sub: "JD Ranker & Gap Loop", badge: pct(mm.recall_at_3 || 0.944), badgeTone: "accent",
+        desc: "Ranks verified projects against any JD (94.4% Recall@3 vs. 62.5% static) and aggregates missing skills into NextHackathonSpec.",
+        inputs: "Verified Registry + target JD text",
+        outputs: "Ranked projects + NextHackathonSpec feedback",
+        tags: ["12 Target JDs", `+${recallLift} pts Recall@3`, "Gap Detector"],
+      },
+      {
+        id: "publish", x: 586, y: 290, w: 138, h: 68, kind: "warn",
+        title: "Approval & Live", sub: "Kevin + Portfolio", badge: "Human Gate", badgeTone: "warn",
+        desc: "Human-in-the-loop approval before external publishing: GitHub Pages auto-deploys and @SQUARESPACE embeds it live on live portfolio embed.",
+        inputs: "Human approval + static Pages build",
+        outputs: "live portfolio embed + GitHub Pages",
+        tags: ["APPROVAL_REQUIRED", "@SQUARESPACE", "Live Embed"],
+      },
+    ];
+
+    const GRAPH_EDGES = [
+      { id: "e1", from: "crew_grok", to: "wf1", d: "M 102 92 C 102 124, 150 124, 150 156" },
+      { id: "e2", from: "crew_google", to: "wf1", d: "M 278 92 C 278 124, 210 124, 210 156" },
+      { id: "e3", from: "crew_x", to: "wf1", d: "M 454 92 C 454 128, 240 122, 240 156" },
+      { id: "e4", from: "crew_nfl", to: "wf1", d: "M 634 92 C 634 134, 265 118, 265 156" },
+      { id: "e5", from: "wf1", to: "gate_claim", d: "M 294 190 L 348 190" },
+      { id: "e6", from: "gate_claim", to: "blocked", d: "M 558 190 L 604 190", dashed: true, label: "FAIL", lx: 581, ly: 182 },
+      { id: "e7", from: "gate_claim", to: "registry", d: "M 453 224 C 453 262, 189 250, 189 290", label: "PASS", lx: 318, ly: 256 },
+      { id: "e8", from: "registry", to: "wf2", d: "M 294 324 L 348 324" },
+      { id: "e9", from: "wf2", to: "publish", d: "M 558 324 L 586 324" },
+      { id: "e10", from: "wf2", to: "crew_grok", d: "M 453 358 C 453 402, 10 402, 10 59 C 10 46, 16 59, 24 59", dashed: true, label: "NextHackathonSpec (Closed Loop)", lx: 220, ly: 396 },
+    ];
+
+    const nodeMap = Object.fromEntries(GRAPH_NODES.map((n) => [n.id, n]));
+    let selectedNodeId = "gate_claim";
+    let simTimer = null;
+
+    const inspectNode = (id) => {
+      selectedNodeId = id;
+      const n = nodeMap[id];
+      if (!n) return;
+      document.getElementById("insp-title").textContent = n.title;
+      document.getElementById("insp-type").textContent = n.sub;
+      const badge = document.getElementById("insp-badge");
+      badge.textContent = n.badge;
+      badge.className = "pill " + (n.badgeTone || "");
+      document.getElementById("insp-desc").textContent = n.desc;
+      document.getElementById("insp-kv").innerHTML = `
+        <div><strong>Inputs:</strong> ${esc(n.inputs)}</div>
+        <div><strong>Outputs:</strong> ${esc(n.outputs)}</div>
+      `;
+      document.getElementById("insp-tags").innerHTML = (n.tags || []).map((t) => `<span class="tag">${esc(t)}</span>`).join("");
+
+      document.querySelectorAll(".g-node").forEach((el) => el.classList.toggle("selected", el.dataset.id === id));
+      document.querySelectorAll(".g-edge").forEach((el) => {
+        const connected = el.dataset.from === id || el.dataset.to === id;
+        el.classList.toggle("highlight", connected);
+        el.classList.toggle("dimmed", !connected);
+      });
+    };
+
+    const renderAgentGraph = () => {
+      const strokeFor = (kind) => kind === "gate" ? "var(--success)" : kind === "warn" ? "var(--warn)" : "var(--accent)";
+      const fillFor = (kind) => kind === "gate" ? "var(--success-soft)" : kind === "warn" ? "var(--warn-soft)" : "var(--accent-soft)";
+
+      const edgesSvg = GRAPH_EDGES.map((e) => `
+        <path id="edge-${e.id}" class="g-edge ${e.dashed ? "dashed" : ""}" data-from="${e.from}" data-to="${e.to}" d="${e.d}" marker-end="url(#arrow-std)"/>
+        ${e.label ? `<text x="${e.lx}" y="${e.ly}" text-anchor="middle" fill="var(--muted)" font-size="10" font-weight="700" font-family="var(--mono)">${esc(e.label)}</text>` : ""}
+      `).join("");
+
+      const nodesSvg = GRAPH_NODES.map((n) => {
+        const bw = Math.min(n.w - 24, Math.max(58, String(n.badge).length * 6.4 + 14));
+        return `
+        <g class="g-node" id="node-${n.id}" data-id="${n.id}" role="button" tabindex="0">
+          <rect class="g-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h + 10}" rx="10" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.4"/>
+          <rect x="${n.x}" y="${n.y}" width="${n.w}" height="5" rx="3" fill="${strokeFor(n.kind)}"/>
+          <text x="${n.x + 12}" y="${n.y + 25}" fill="var(--text)" font-size="12" font-weight="700">${esc(n.title)}</text>
+          <text x="${n.x + 12}" y="${n.y + 41}" fill="var(--muted)" font-size="10" font-family="var(--mono)">${esc(n.sub)}</text>
+          <rect x="${n.x + 12}" y="${n.y + 50}" width="${bw}" height="17" rx="8.5" fill="${fillFor(n.kind)}"/>
+          <text x="${n.x + 12 + bw / 2}" y="${n.y + 61.5}" text-anchor="middle" fill="${strokeFor(n.kind)}" font-size="9.2" font-weight="700">${esc(n.badge)}</text>
+        </g>
+      `;
+      }).join("");
+
+      document.getElementById("agent-graph-stage").innerHTML = `
+        <svg class="graph-svg" viewBox="0 0 740 426">
+          <defs>
+            <marker id="arrow-std" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--border-strong)"/>
+            </marker>
+          </defs>
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+
+      document.querySelectorAll(".g-node").forEach((el) => {
+        el.addEventListener("click", () => { clearSim(); inspectNode(el.dataset.id); });
+      });
+      inspectNode(selectedNodeId);
+    };
+
+    const clearSim = () => {
+      if (simTimer) { clearInterval(simTimer); simTimer = null; }
+      document.querySelectorAll(".g-node").forEach((el) => el.classList.remove("active-step", "blocked-step"));
+      document.querySelectorAll(".g-edge").forEach((el) => el.classList.remove("active-edge", "blocked-edge", "dimmed"));
+      document.getElementById("graph-step-pill").textContent = "Idle";
+      document.getElementById("graph-step-pill").className = "pill";
+    };
+
+    const runSimulation = (steps, isBlocked) => {
+      clearSim();
+      let idx = 0;
+      const tick = () => {
+        if (idx >= steps.length) { clearInterval(simTimer); simTimer = null; return; }
+        const s = steps[idx];
+        document.querySelectorAll(".g-node").forEach((el) => el.classList.remove("active-step", "blocked-step"));
+        document.querySelectorAll(".g-edge").forEach((el) => el.classList.remove("active-edge", "blocked-edge"));
+        const nEl = document.getElementById("node-" + s.node);
+        if (nEl) nEl.classList.add(s.warn ? "blocked-step" : "active-step");
+        if (s.edge) {
+          const eEl = document.getElementById("edge-" + s.edge);
+          if (eEl) eEl.classList.add(s.warn ? "blocked-edge" : "active-edge");
+        }
+        inspectNode(s.node);
+        document.getElementById("graph-trace").firstElementChild.textContent = s.log;
+        const pill = document.getElementById("graph-step-pill");
+        pill.textContent = `Step ${idx + 1}/${steps.length}`;
+        pill.className = "pill " + (s.warn ? "warn" : "success");
+        idx += 1;
+      };
+      tick();
+      simTimer = setInterval(tick, 1300);
+    };
+
+    document.getElementById("graph-play-happy").addEventListener("click", () => runSimulation([
+      { node: "crew_grok", edge: "e1", log: "1. Specialist crew ships hardened repos & CI artifacts into Workflow 1." },
+      { node: "wf1", edge: "e5", log: "2. Workflow 1 extracts Problem -> Solution cards and candidate metrics." },
+      { node: "gate_claim", edge: "e7", log: "3. Claim-Verifier Gate verifies 100% of metrics against repo files (PASS)." },
+      { node: "registry", edge: "e8", log: "4. Verified Registry persists grounded project cards to SQLite + JSON." },
+      { node: "wf2", edge: "e9", log: "5. Workflow 2 ranks projects against 12 JDs (94.4% Recall@3) and detects skill gaps." },
+      { node: "publish", edge: "e10", log: "6. Kevin approves live publish; NextHackathonSpec loops back to close top gaps." },
+    ], false));
+
+    document.getElementById("graph-play-blocked").addEventListener("click", () => runSimulation([
+      { node: "wf1", edge: "e5", log: "1. Candidate project submitted with an unverified benchmark claim." },
+      { node: "gate_claim", edge: "e6", warn: true, log: "2. Claim-Verifier Gate checks repo evidence -> mismatch detected (FAIL)." },
+      { node: "blocked", edge: "e6", warn: true, log: "3. BLOCKED_UNVERIFIED_CLAIMS: halted before registry or public dashboard." },
+    ], true));
+
+    document.getElementById("graph-reset").addEventListener("click", () => {
+      clearSim();
+      inspectNode("gate_claim");
+      document.getElementById("graph-trace").firstElementChild.textContent = "Click any node to inspect its inputs, outputs, and verified repos—or press Play Verified Loop.";
+    });
+
+    renderAgentGraph();
   </script>
 </body>
 </html>
