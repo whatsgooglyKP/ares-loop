@@ -1014,7 +1014,9 @@
         : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>';
       try { localStorage.setItem("ares-theme", theme); } catch {}
     };
-    applyTheme(savedTheme || "light");
+    const urlParams = new URLSearchParams(window.location.search);
+    const urlTheme = urlParams.get("theme");
+    applyTheme(urlTheme === "dark" || urlTheme === "light" ? urlTheme : (savedTheme || "light"));
     document.getElementById("theme-toggle").addEventListener("click", () => {
       applyTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark");
     });
@@ -1033,13 +1035,19 @@
       eval: "Eval Benchmarks",
       gaps: "Gap Detector",
     };
-    const switchView = (view) => {
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
-      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
-      document.getElementById("topbar-title").textContent = VIEW_TITLES[view] || "Overview";
+    const switchView = (view, pushHash = true) => {
+      const target = VIEW_TITLES[view] ? view : "overview";
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === target));
+      document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + target));
+      document.getElementById("topbar-title").textContent = VIEW_TITLES[target] || "Overview";
+      if (pushHash && window.location.hash !== "#" + target) {
+        try { history.replaceState(null, "", "#" + target); } catch {}
+      }
     };
     document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
     document.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.jump)));
+    const initHash = (window.location.hash || "").replace(/^#/, "");
+    if (VIEW_TITLES[initHash]) switchView(initHash, false);
 
     // Data shortcuts
     const cv = (DATA.eval && DATA.eval.claim_verifier) || {};

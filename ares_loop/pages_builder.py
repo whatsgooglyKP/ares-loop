@@ -81,7 +81,17 @@ def _build_payload(
         "eval": {
             "claim_verifier": ev.get("claim_verifier", {}),
             "matching": ev.get("matching", {}),
-            "latency": ev.get("latency_and_reproducibility", {}),
+            "latency": {
+                **(ev.get("latency_and_reproducibility") or {}),
+                "seed_verify_median_ms": (
+                    (ev.get("latency_and_reproducibility") or {}).get("seed_verify_median_ms")
+                    or ((ev.get("latency_and_reproducibility") or {}).get("seed_registry_including_claim_verification") or {}).get("median_ms", 0.0)
+                ),
+                "career_rank_median_ms": (
+                    (ev.get("latency_and_reproducibility") or {}).get("career_rank_median_ms")
+                    or ((ev.get("latency_and_reproducibility") or {}).get("rank_all_jobs") or {}).get("median_ms", 0.0)
+                ),
+            },
         },
     }
 
