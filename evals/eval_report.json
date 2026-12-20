@@ -1,0 +1,417 @@
+{
+  "claim_verifier": {
+    "accuracy": 1.0,
+    "by_kind": {
+      "altered_quote": {
+        "cases": 17,
+        "correct": 17
+      },
+      "altered_value": {
+        "cases": 17,
+        "correct": 17
+      },
+      "excluded_term": {
+        "cases": 34,
+        "correct": 34
+      },
+      "inflated_value": {
+        "cases": 17,
+        "correct": 17
+      },
+      "missing_evidence_file": {
+        "cases": 17,
+        "correct": 17
+      },
+      "quote_without_number": {
+        "cases": 6,
+        "correct": 6
+      },
+      "real": {
+        "cases": 17,
+        "correct": 17
+      },
+      "sign_flip": {
+        "cases": 1,
+        "correct": 1
+      },
+      "wrong_unit_percent": {
+        "cases": 13,
+        "correct": 13
+      }
+    },
+    "cases": 139,
+    "confusion": {
+      "fn": 0,
+      "fp": 0,
+      "tn": 17,
+      "tp": 122
+    },
+    "excluded_term_rejection_rate": 1.0,
+    "fabricated_cases": 122,
+    "failures": [],
+    "positive_class": "fabricated_or_invalid_claim",
+    "precision": 1.0,
+    "real_cases": 17,
+    "recall": 1.0
+  },
+  "latency_and_reproducibility": {
+    "claim_benchmark_verification": {
+      "max_ms": 65.923,
+      "median_ms": 64.565,
+      "min_ms": 64.076
+    },
+    "environment": {
+      "platform": "Linux",
+      "python": "3.12.16"
+    },
+    "output_sha256": "1bb7d8b90f33d685da837e433f87c8152153e8f2cafee5e130f10ea42bb81e49",
+    "rank_all_jobs": {
+      "max_ms": 3.618,
+      "median_ms": 3.532,
+      "min_ms": 3.48
+    },
+    "reproducible": true,
+    "runs": 5,
+    "seed_registry_including_claim_verification": {
+      "max_ms": 30.814,
+      "median_ms": 30.205,
+      "min_ms": 29.506
+    }
+  },
+  "matching": {
+    "jobs": 12,
+    "label_source": "evals/jd_relevance_labels.json",
+    "model": {
+      "precision_at_3": 0.6945,
+      "recall_at_3": 0.9444,
+      "top1_accuracy": 0.8333
+    },
+    "naive_static_baseline": {
+      "order": [
+        "starpulse-qnx",
+        "305hackshells-empowher",
+        "beacon-new-york-city-plus",
+        "gemma-pii-shield",
+        "nfl-big-data-bowl-2027",
+        "udacity-pytorch-cifar10-classifier"
+      ],
+      "precision_at_3": 0.4167,
+      "recall_at_3": 0.625,
+      "top1_accuracy": 0.5
+    },
+    "per_job": [
+      {
+        "company": "Google",
+        "job_id": "google-student-researcher-bs-ms",
+        "labeled_relevant": [
+          "gemma-pii-shield",
+          "nfl-big-data-bowl-2027",
+          "udacity-pytorch-cifar10-classifier"
+        ],
+        "model_precision_at_3": 0.6667,
+        "model_recall_at_3": 0.6667,
+        "model_top1_relevant": false,
+        "model_top3": [
+          "starpulse-qnx",
+          "udacity-pytorch-cifar10-classifier",
+          "nfl-big-data-bowl-2027"
+        ],
+        "naive_precision_at_3": 0.0,
+        "naive_recall_at_3": 0.0,
+        "naive_top1_relevant": false,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Student Researcher, BS/MS, Winter-Summer 2027"
+      },
+      {
+        "company": "Google",
+        "job_id": "google-swe-iii-ai-ml-core",
+        "labeled_relevant": [
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus",
+          "gemma-pii-shield"
+        ],
+        "model_precision_at_3": 1.0,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "gemma-pii-shield",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "naive_precision_at_3": 0.6667,
+        "naive_recall_at_3": 0.6667,
+        "naive_top1_relevant": false,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Software Engineer III, AI/ML, Core"
+      },
+      {
+        "company": "Google",
+        "job_id": "google-swe-iii-mobile-android",
+        "labeled_relevant": [
+          "starpulse-qnx"
+        ],
+        "model_precision_at_3": 0.3333,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "gemma-pii-shield"
+        ],
+        "naive_precision_at_3": 0.3333,
+        "naive_recall_at_3": 1.0,
+        "naive_top1_relevant": true,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Software Engineer III, Mobile, Android"
+      },
+      {
+        "company": "Google",
+        "job_id": "google-swe-ai-ml-public-sector",
+        "labeled_relevant": [
+          "305hackshells-empowher",
+          "gemma-pii-shield"
+        ],
+        "model_precision_at_3": 0.6667,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": false,
+        "model_top3": [
+          "starpulse-qnx",
+          "gemma-pii-shield",
+          "305hackshells-empowher"
+        ],
+        "naive_precision_at_3": 0.3333,
+        "naive_recall_at_3": 0.5,
+        "naive_top1_relevant": false,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Software Engineer, AI/ML, Technical Delivery, Google Public Sector"
+      },
+      {
+        "company": "xAI",
+        "job_id": "xai-summer-2027-swe-intern",
+        "labeled_relevant": [
+          "beacon-new-york-city-plus",
+          "starpulse-qnx"
+        ],
+        "model_precision_at_3": 0.6667,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "starpulse-qnx",
+          "beacon-new-york-city-plus",
+          "gemma-pii-shield"
+        ],
+        "naive_precision_at_3": 0.6667,
+        "naive_recall_at_3": 1.0,
+        "naive_top1_relevant": true,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Summer 2027 Software Engineering Internship/Co-op"
+      },
+      {
+        "company": "xAI",
+        "job_id": "xai-swe-training-inference-cpp",
+        "labeled_relevant": [
+          "gemma-pii-shield",
+          "starpulse-qnx"
+        ],
+        "model_precision_at_3": 0.6667,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "starpulse-qnx",
+          "gemma-pii-shield",
+          "udacity-pytorch-cifar10-classifier"
+        ],
+        "naive_precision_at_3": 0.3333,
+        "naive_recall_at_3": 0.5,
+        "naive_top1_relevant": true,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Software Engineer, Training/Inference (C++)"
+      },
+      {
+        "company": "xAI",
+        "job_id": "xai-mobile-android-engineer",
+        "labeled_relevant": [
+          "starpulse-qnx"
+        ],
+        "model_precision_at_3": 0.3333,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "starpulse-qnx",
+          "gemma-pii-shield",
+          "beacon-new-york-city-plus"
+        ],
+        "naive_precision_at_3": 0.3333,
+        "naive_recall_at_3": 1.0,
+        "naive_top1_relevant": true,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Mobile Android Engineer"
+      },
+      {
+        "company": "SpaceX",
+        "job_id": "spacex-swe-ground-network-starlink",
+        "labeled_relevant": [
+          "beacon-new-york-city-plus",
+          "starpulse-qnx"
+        ],
+        "model_precision_at_3": 0.6667,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "starpulse-qnx",
+          "beacon-new-york-city-plus",
+          "gemma-pii-shield"
+        ],
+        "naive_precision_at_3": 0.6667,
+        "naive_recall_at_3": 1.0,
+        "naive_top1_relevant": true,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Software Engineer, Ground Network (Starlink)"
+      },
+      {
+        "company": "SpaceX",
+        "job_id": "spacex-data-engineer-ground-network",
+        "labeled_relevant": [
+          "beacon-new-york-city-plus",
+          "nfl-big-data-bowl-2027",
+          "starpulse-qnx"
+        ],
+        "model_precision_at_3": 1.0,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "starpulse-qnx",
+          "beacon-new-york-city-plus",
+          "nfl-big-data-bowl-2027"
+        ],
+        "naive_precision_at_3": 0.6667,
+        "naive_recall_at_3": 0.6667,
+        "naive_top1_relevant": true,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Data Engineer, Ground Network Engineering (Gateway)"
+      },
+      {
+        "company": "Amazon",
+        "job_id": "amazon-bie-internship-2027",
+        "labeled_relevant": [
+          "beacon-new-york-city-plus",
+          "nfl-big-data-bowl-2027"
+        ],
+        "model_precision_at_3": 0.6667,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "beacon-new-york-city-plus",
+          "nfl-big-data-bowl-2027",
+          "gemma-pii-shield"
+        ],
+        "naive_precision_at_3": 0.3333,
+        "naive_recall_at_3": 0.5,
+        "naive_top1_relevant": false,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Business Intelligence Engineer Internship - 2027 (US)"
+      },
+      {
+        "company": "Zoox",
+        "job_id": "zoox-data-scientist-intern-2027",
+        "labeled_relevant": [
+          "beacon-new-york-city-plus",
+          "gemma-pii-shield",
+          "nfl-big-data-bowl-2027"
+        ],
+        "model_precision_at_3": 1.0,
+        "model_recall_at_3": 1.0,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "gemma-pii-shield",
+          "beacon-new-york-city-plus",
+          "nfl-big-data-bowl-2027"
+        ],
+        "naive_precision_at_3": 0.3333,
+        "naive_recall_at_3": 0.3333,
+        "naive_top1_relevant": false,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Data Scientist Intern [Summer 2027]"
+      },
+      {
+        "company": "Neuralink",
+        "job_id": "neuralink-ml-engineer-intern",
+        "labeled_relevant": [
+          "305hackshells-empowher",
+          "gemma-pii-shield",
+          "udacity-pytorch-cifar10-classifier"
+        ],
+        "model_precision_at_3": 0.6667,
+        "model_recall_at_3": 0.6667,
+        "model_top1_relevant": true,
+        "model_top3": [
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus",
+          "gemma-pii-shield"
+        ],
+        "naive_precision_at_3": 0.3333,
+        "naive_recall_at_3": 0.3333,
+        "naive_top1_relevant": false,
+        "naive_top3": [
+          "starpulse-qnx",
+          "305hackshells-empowher",
+          "beacon-new-york-city-plus"
+        ],
+        "title": "Machine Learning Engineer Intern"
+      }
+    ]
+  },
+  "registry_projects": [
+    "305hackshells-empowher",
+    "beacon-new-york-city-plus",
+    "gemma-pii-shield",
+    "nfl-big-data-bowl-2027",
+    "starpulse-qnx",
+    "udacity-pytorch-cifar10-classifier"
+  ],
+  "schema": "ares-loop.eval_report.v1"
+}

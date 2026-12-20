@@ -1,0 +1,345 @@
+{
+  "_comment": "Seed metadata for Kevin's six flagship repos. Every metric cites an evidence_file + verbatim evidence_quote inside the local clone; the claim verifier re-checks each one before it enters the registry. Problem/Solution text is paraphrased from each repo README without excluded terms.",
+  "projects": [
+    {
+      "project_id": "starpulse-qnx",
+      "name": "StarPulse QNX",
+      "category": "Personal",
+      "repo_dir": "starpulse-qnx",
+      "repo_url": "https://github.com/whatsgooglyKP/starpulse-qnx",
+      "live_url": null,
+      "video_url": "https://youtu.be/ii8VHKLe3Oo",
+      "problem": "Starlink dropouts on a moving vehicle are hard to locate, because drops are not tied to where on the road they happened.",
+      "solution": "Built a drive-tested Starlink coverage logger on a deterministic 250 ms QNX 8.0 tick (C++ real-time services) with a Kotlin/Android companion app that pins every signal drop to the road and generates drive reports.",
+      "tech_stack": [
+        "C++17",
+        "QNX SDP 8.0",
+        "Kotlin",
+        "Android",
+        "Python"
+      ],
+      "skills": [
+        "C++",
+        "Real-time systems",
+        "QNX / RTOS",
+        "Kotlin",
+        "Android",
+        "Python",
+        "Telemetry",
+        "Embedded systems",
+        "Performance benchmarking"
+      ],
+      "domains": [
+        "systems",
+        "android",
+        "automotive",
+        "starlink"
+      ],
+      "metrics": [
+        {
+          "name": "QNX native IPC round trip p50 (jitter_bench, 10,000 samples)",
+          "value": 1.81,
+          "unit": "µs",
+          "evidence_file": "README.md",
+          "evidence_quote": "p50 **1.810 µs**, p95 **3.564 µs**, p99 118.766 µs"
+        },
+        {
+          "name": "QNX native IPC round trip p95 (jitter_bench, 10,000 samples)",
+          "value": 3.564,
+          "unit": "µs",
+          "evidence_file": "README.md",
+          "evidence_quote": "p50 **1.810 µs**, p95 **3.564 µs**, p99 118.766 µs"
+        },
+        {
+          "name": "Dish poll to QNX black-box incident delay, median (low end of per-recording range)",
+          "value": 122,
+          "unit": "ms",
+          "evidence_file": "README.md",
+          "evidence_quote": "median **122–221 ms** per recording"
+        }
+      ]
+    },
+    {
+      "project_id": "gemma-pii-shield",
+      "name": "Gemma PII Shield",
+      "category": "Personal",
+      "repo_dir": "gemma-pii-shield",
+      "repo_url": "https://github.com/whatsgooglyKP/gemma-pii-shield",
+      "live_url": "https://www.kaggle.com/code/kevinpolymath/gemma-pii-shield-baseline-vs-two-fine-tune-rounds",
+      "video_url": null,
+      "problem": "Financial documents in English and Spanish contain personal data that must be found and redacted without silently altering non-PII text.",
+      "solution": "QLoRA fine-tuned Gemma 4 E2B to return a JSON list of PII spans, then applied deterministic redaction from that list, evaluated on a fixed seeded 500-document test set across a baseline and two fine-tune rounds.",
+      "tech_stack": [
+        "Python",
+        "Gemma 4 E2B",
+        "PEFT / QLoRA",
+        "Hugging Face Transformers",
+        "pytest",
+        "Kaggle T4 GPU"
+      ],
+      "skills": [
+        "Python",
+        "LLMs",
+        "Fine-tuning",
+        "QLoRA / PEFT",
+        "Gemma",
+        "Model evaluation",
+        "Privacy / PII",
+        "Machine learning",
+        "pytest"
+      ],
+      "domains": [
+        "llm",
+        "ml-research",
+        "privacy"
+      ],
+      "metrics": [
+        {
+          "name": "Strict span F1, baseline (zero-shot)",
+          "value": 0.542,
+          "unit": "F1",
+          "evidence_file": "README.md",
+          "evidence_quote": "| **0.542** | 0.611 | 0.487 | 45.3% |"
+        },
+        {
+          "name": "Strict span F1, round 1 (QLoRA)",
+          "value": 0.7,
+          "unit": "F1",
+          "evidence_file": "README.md",
+          "evidence_quote": "| Round 1 (QLoRA, 3,000 docs, 1 epoch) | **0.700** |"
+        },
+        {
+          "name": "Strict span F1, round 2",
+          "value": 0.764,
+          "unit": "F1",
+          "evidence_file": "README.md",
+          "evidence_quote": "| Round 2 (resume + 7,000 docs, 2 epochs) | **0.764** |"
+        },
+        {
+          "name": "Position-based leak rate, baseline",
+          "value": 45.3,
+          "unit": "%",
+          "evidence_file": "README.md",
+          "evidence_quote": "| **0.542** | 0.611 | 0.487 | 45.3% |"
+        },
+        {
+          "name": "Position-based leak rate, round 2",
+          "value": 16.9,
+          "unit": "%",
+          "evidence_file": "README.md",
+          "evidence_quote": "| Round 2 (resume + 7,000 docs, 2 epochs) | **0.764** | 0.751 | 0.776 | 16.9% |"
+        }
+      ]
+    },
+    {
+      "project_id": "nfl-big-data-bowl-2027",
+      "name": "NFL Big Data Bowl 2027 - Combine Testing",
+      "category": "Personal",
+      "repo_dir": "NFL-Big-Data-Bowl-2027-Combine-Testing.v1",
+      "repo_url": "https://github.com/whatsgooglyKP/NFL-Big-Data-Bowl-2027-Combine-Testing.v1",
+      "live_url": null,
+      "video_url": null,
+      "problem": "It is unclear which NFL Combine speed and explosiveness tests actually predict how fast and how well players perform on Sundays.",
+      "solution": "Ran a statistical analysis of Combine metrics against tracked game performance using Spearman rank correlation, bootstrap confidence intervals, and Holm multiple-testing correction.",
+      "tech_stack": [
+        "Python",
+        "pandas",
+        "NumPy",
+        "SciPy",
+        "statsmodels",
+        "scikit-learn",
+        "PyMC"
+      ],
+      "skills": [
+        "Python",
+        "Statistics",
+        "Statistical analysis",
+        "Hypothesis testing",
+        "Bootstrap",
+        "pandas",
+        "Data analysis",
+        "Data visualization",
+        "Sports analytics"
+      ],
+      "domains": [
+        "data-analytics",
+        "statistics",
+        "sports"
+      ],
+      "metrics": [
+        {
+          "name": "Receivers: Combine tracked 40 top speed vs Sunday Speed, Spearman rho (n=62)",
+          "value": 0.63,
+          "unit": "rho",
+          "evidence_file": "README.md",
+          "evidence_quote": "Spearman ρ = +0.63, draft-year-controlled ρ = +0.63"
+        },
+        {
+          "name": "Defensive line: official 10-yard split vs pressure rate, draft-year-controlled rho (n=72)",
+          "value": -0.47,
+          "unit": "rho",
+          "evidence_file": "README.md",
+          "evidence_quote": "draft-year-controlled ρ = −0.47, 95% CI −0.65 to −0.24, Holm p = 0.00016"
+        }
+      ]
+    },
+    {
+      "project_id": "beacon-new-york-city-plus",
+      "name": "BEACON+ NYC",
+      "category": "Personal",
+      "repo_dir": "beacon-new-york-city-plus",
+      "repo_url": "https://github.com/whatsgooglyKP/beacon-new-york-city-plus",
+      "live_url": "https://beacon-new-york-city-plus.onrender.com",
+      "video_url": null,
+      "problem": "NYC food-access organizers need to compare neighborhoods and find Census tracts that may be under-enrolled in SNAP.",
+      "solution": "Built a Python data pipeline plus a React/Leaflet map app that compares 2,327 NYC Census tracts with a SNAP enrollment-gap ridge model, deployed as a static site on Render.",
+      "tech_stack": [
+        "Python",
+        "pandas",
+        "scikit-learn",
+        "React",
+        "Vite",
+        "Leaflet",
+        "Render"
+      ],
+      "skills": [
+        "Python",
+        "Data pipelines",
+        "ETL",
+        "React",
+        "JavaScript",
+        "Geospatial",
+        "Machine learning",
+        "scikit-learn",
+        "Data visualization",
+        "Render deployment",
+        "Data analysis"
+      ],
+      "domains": [
+        "data-analytics",
+        "web",
+        "geospatial",
+        "ml"
+      ],
+      "metrics": [
+        {
+          "name": "SNAP-gap ridge model MAE, 5-fold out-of-fold (percentage points)",
+          "value": 6.9,
+          "unit": "pp",
+          "evidence_file": "README.md",
+          "evidence_quote": "| MAE (percentage points) | 6.90 | 12.89 |"
+        },
+        {
+          "name": "Naive-mean baseline MAE (percentage points)",
+          "value": 12.89,
+          "unit": "pp",
+          "evidence_file": "README.md",
+          "evidence_quote": "| MAE (percentage points) | 6.90 | 12.89 |"
+        },
+        {
+          "name": "Ridge pooled out-of-fold R^2",
+          "value": 0.679,
+          "unit": "R^2",
+          "evidence_file": "README.md",
+          "evidence_quote": "| R² (pooled OOF) | 0.679 | 0.000 |"
+        },
+        {
+          "name": "Python automated tests passed",
+          "value": 18,
+          "unit": "tests",
+          "evidence_file": "TEST_RESULTS.md",
+          "evidence_quote": "**18 passed, 0 failed**"
+        },
+        {
+          "name": "App automated tests passed",
+          "value": 38,
+          "unit": "tests",
+          "evidence_file": "TEST_RESULTS.md",
+          "evidence_quote": "**38 passed, 0 failed**"
+        }
+      ]
+    },
+    {
+      "project_id": "305hackshells-empowher",
+      "name": "305 HackShells EmpowHER - Miami-Dade Single Mother Financial Stability Agent",
+      "category": "Personal",
+      "repo_dir": "305HACKSHELLS-September2026",
+      "repo_url": "https://github.com/whatsgooglyKP/305HACKSHELLS-September2026",
+      "live_url": null,
+      "video_url": "https://youtu.be/hLl717lGIPI",
+      "problem": "Single mothers in Miami-Dade face School Readiness, ACCESS, 211, and night-shift transit information spread across many websites.",
+      "solution": "Built an AI agent (305 HackShells EmpowHER, hosted by FIU; thank you FIU) that turns those sources into three next actions, with an offline letter reader and English/Spanish/Haitian Creole crisis routing. Placed 1st Overall.",
+      "tech_stack": [
+        "TypeScript",
+        "React",
+        "Express",
+        "Vite",
+        "Gemini API",
+        "Python"
+      ],
+      "skills": [
+        "TypeScript",
+        "React",
+        "AI agents",
+        "LLMs",
+        "Gemini",
+        "Python",
+        "Node.js",
+        "Multilingual NLP"
+      ],
+      "domains": [
+        "agents",
+        "web",
+        "social-impact"
+      ],
+      "metrics": []
+    },
+    {
+      "project_id": "udacity-pytorch-cifar10-classifier",
+      "name": "PyTorch CIFAR-10 Image Classifier",
+      "category": "Student",
+      "repo_dir": "Udacity-ML-PyTorch-Image-Classifier-Project",
+      "repo_url": "https://github.com/whatsgooglyKP/Udacity-ML-PyTorch-Image-Classifier-Project",
+      "live_url": null,
+      "video_url": null,
+      "problem": "Udacity M.S. in AI project: build an image classifier and decide whether it beats a hypothetical 70% CIFAR-10 benchmark.",
+      "solution": "Trained a custom 3-block CNN in PyTorch on CIFAR-10 with augmentation, batch norm, dropout, and cosine learning-rate scheduling (SEED = 42), then wrote a build-vs-buy recommendation.",
+      "tech_stack": [
+        "Python",
+        "PyTorch",
+        "torchvision",
+        "Jupyter"
+      ],
+      "skills": [
+        "Python",
+        "PyTorch",
+        "Deep learning",
+        "Computer vision",
+        "CNNs",
+        "Machine learning",
+        "Model evaluation"
+      ],
+      "domains": [
+        "ml",
+        "computer-vision",
+        "coursework"
+      ],
+      "metrics": [
+        {
+          "name": "CIFAR-10 test accuracy",
+          "value": 88.4,
+          "unit": "%",
+          "evidence_file": "README.md",
+          "evidence_quote": "**Test accuracy:** **88.40% (8,840 / 10,000)**"
+        },
+        {
+          "name": "Best validation accuracy (epoch 30)",
+          "value": 88.98,
+          "unit": "%",
+          "evidence_file": "README.md",
+          "evidence_quote": "**Best validation accuracy:** **88.98%** at epoch 30"
+        }
+      ]
+    }
+  ]
+}

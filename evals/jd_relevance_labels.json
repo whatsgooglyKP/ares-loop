@@ -1,0 +1,17 @@
+{
+  "_comment": "Hand-labeled relevant projects per job, written by Grok Bot on 2026-12-20 from each posting's title/description and each project's domain. Single-annotator labels: treat matching scores as indicative, not ground truth.",
+  "labels": {
+    "google-student-researcher-bs-ms": ["gemma-pii-shield", "udacity-pytorch-cifar10-classifier", "nfl-big-data-bowl-2027"],
+    "google-swe-iii-ai-ml-core": ["gemma-pii-shield", "305hackshells-empowher", "beacon-new-york-city-plus"],
+    "google-swe-iii-mobile-android": ["starpulse-qnx"],
+    "google-swe-ai-ml-public-sector": ["gemma-pii-shield", "305hackshells-empowher"],
+    "xai-summer-2027-swe-intern": ["starpulse-qnx", "beacon-new-york-city-plus"],
+    "xai-swe-training-inference-cpp": ["starpulse-qnx", "gemma-pii-shield"],
+    "xai-mobile-android-engineer": ["starpulse-qnx"],
+    "spacex-swe-ground-network-starlink": ["starpulse-qnx", "beacon-new-york-city-plus"],
+    "spacex-data-engineer-ground-network": ["beacon-new-york-city-plus", "nfl-big-data-bowl-2027", "starpulse-qnx"],
+    "amazon-bie-internship-2027": ["nfl-big-data-bowl-2027", "beacon-new-york-city-plus"],
+    "zoox-data-scientist-intern-2027": ["nfl-big-data-bowl-2027", "beacon-new-york-city-plus", "gemma-pii-shield"],
+    "neuralink-ml-engineer-intern": ["gemma-pii-shield", "udacity-pytorch-cifar10-classifier", "305hackshells-empowher"]
+  }
+}

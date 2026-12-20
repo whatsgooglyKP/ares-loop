@@ -1,0 +1,20 @@
+[project]
+name = "ares-loop"
+version = "0.1.0"
+description = "Closed-loop two-workflow agent: hackathon shipping -> verified project registry -> tailored career outputs -> next-build gap detection."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+ares-loop = "ares_loop.cli:main"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

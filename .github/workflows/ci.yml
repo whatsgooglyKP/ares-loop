@@ -1,0 +1,36 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dev tools
+        run: python -m pip install ruff pytest
+      - name: Lint
+        run: ruff check .
+      - name: Syntax check
+        run: python -m compileall -q ares_loop tests
+      - name: Fetch Kevin's public flagship repos (read-only evidence clones)
+        run: |
+          mkdir -p clones
+          for r in starpulse-qnx gemma-pii-shield NFL-Big-Data-Bowl-2027-Combine-Testing.v1 beacon-new-york-city-plus 305HACKSHELLS-September2026 Udacity-ML-PyTorch-Image-Classifier-Project; do
+            git clone --quiet "https://github.com/whatsgooglyKP/$r.git" "clones/$r"
+          done
+      - name: Unit tests
+        env:
+          ARES_CLONES_DIR: ${{ github.workspace }}/clones
+        run: python -m pytest -q
+      - name: Evaluation harness
+        env:
+          ARES_CLONES_DIR: ${{ github.workspace }}/clones
+        run: |
+          python -m ares_loop.cli seed
+          python -m ares_loop.cli eval

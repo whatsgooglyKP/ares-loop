@@ -1,0 +1,113 @@
+# ares-loop
+
+A closed-loop, two-workflow agent that turns finished hackathon builds into verified project cards,
+demo-video edit plans, and tailored career outputs, then uses target job postings to decide what to
+build next.
+
+- **Workflow 1 - Hackathon Shipper** (`ares_loop/workflow1_shipper.py`): inspects a repo, runs the
+  deterministic claim-verifier gate, writes a Remotion + GSAP + FFmpeg edit plan, drafts a
+  Devpost/Kaggle submission card, and registers the verified project card.
+- **Verified Project Registry** (`ares_loop/registry.py`): SQLite + JSON export, strict schemas, and an
+  exclusion guard.
+- **Workflow 2 - Career Engine + Gap Detector** (`ares_loop/workflow2_career.py`): ranks registry
+  projects per job, writes tailored resume selections and interview-prep briefs, and emits a
+  `NextHackathonSpec` back to Workflow 1.
+- **Evaluation harness** (`ares_loop/eval_harness.py`): claim-verifier precision/recall, project-to-JD
+  matching vs a naive static ordering, latency, and reproducibility.
+
+The runtime has **zero third-party dependencies** (Python 3.11+ standard library only).
+
+## Architecture
+
+~~~mermaid
+flowchart LR
+  A[Target job postings] --> B[Gap Detector]
+  B -->|NextHackathonSpec| D[Workflow 1: Hackathon Shipper]
+  R[Local repo clone + raw footage] --> D
+  D --> V{Claim-Verifier Gate}
+  V -->|verified only| E[(Verified Project Registry)]
+  V -->|fabricated / excluded| X[BLOCKED_UNVERIFIED_CLAIMS]
+  E --> F[Workflow 2: Career Engine]
+  F --> A
+  D -.->|APPROVAL_REQUIRED| H1[Human: submit hackathon / publish media]
+  F -.->|APPROVAL_REQUIRED| H2[Human: submit application]
+~~~
+
+## Quickstart
+
+~~~bash
+python -m venv .venv && . .venv/bin/activate
+pip install pytest ruff          # dev tools only
+
+# Point at local clones of the flagship repos (defaults to the Project Ares clones dir)
+export ARES_CLONES_DIR=/path/to/clones
+
+python -m ares_loop.cli seed
+python -m ares_loop.cli ship --repo "$ARES_CLONES_DIR/starpulse-qnx"
+python -m ares_loop.cli career --jobs data/target_jobs.json
+python -m ares_loop.cli eval
+python -m pytest -q
+~~~
+
+## Data and honesty rules
+
+- Registry seeds come from `data/seed_projects.json`. Every metric names an `evidence_file` inside the
+  repo clone and a verbatim `evidence_quote`; the verifier re-checks all 17 seeded metrics.
+- Seeded projects: StarPulse QNX, Gemma PII Shield, NFL Big Data Bowl 2027, BEACON+ NYC,
+  305 HackShells EmpowHER (all **Personal**), and the PyTorch CIFAR-10 Image Classifier (**Student**,
+  Udacity M.S. in AI coursework). 305 HackShells has no numeric metric in its repo, so none is claimed.
+- Exclusion guard: the registry raises `ValueError` (an `ExclusionError`) if `ple-harness`, `UdaPlay`,
+  `Marketeq`, `SAS`, `kevinpinard.studio`, `EasyApplier`, `ApplyAgent`, or a known fork appears anywhere
+  in a card. Resume selections and submission drafts are scanned too.
+- Human approval gates are hard stops: `submit_hackathon`, `publish_media`, and `submit_application`
+  always end in `PENDING_HUMAN_APPROVAL`, and the workflow state is `APPROVAL_REQUIRED`.
+- Resume rules applied: StarPulse QNX leads, labeled "Most recent hackathon build" on roles not geared
+  toward C++; every project is labeled Personal or Student; internships target 1 page, full-time 2 pages;
+  header is Eustis, FL with GitHub, then X, then LinkedIn.
+
+### Claim verifier checks
+1. No excluded term in the metric.
+2. `evidence_file` exists inside the repo (no path escape).
+3. `evidence_quote` appears verbatim in the file (whitespace-normalized).
+4. The claimed number appears in the quote as a standalone, sign-aware number.
+5. A `%` claim requires the matched number to be written as a percentage; other stated units must agree.
+
+### How `ci_passing` is set
+On 2026-12-20 each flagship clone's own CI test command was run locally and passed (StarPulse host
+tests, Gemma pytest, NFL/305/Udacity unittest, BEACON Python CI tests after installing its
+requirements). `style_checked` is `false` for every project because no Google style lint has been run.
+
+## Evaluation results (measured)
+
+See `evals/EVAL_SUMMARY.md` and `evals/eval_report.json`. Measured on 2026-12-20:
+
+| Benchmark | Result |
+|---|---|
+| Claim verifier, 139 cases (17 real + 122 fabricated/invalid) | precision 1.0, recall 1.0, accuracy 1.0 |
+| Excluded-term rejection (34 cases) | 1.0 |
+| Matching precision@3 over 12 real postings | matcher 0.6945 vs naive static order 0.4167 |
+| Matching recall@3 | matcher 0.9444 vs naive 0.625 |
+| Top-1 relevance | matcher 0.8333 vs naive 0.5 |
+| Seed + verify registry (median of 5 runs) | 30.205 ms |
+| Rank all 12 jobs (median) | 3.532 ms (timings vary slightly between runs) |
+| Deterministic across 5 runs | true |
+
+Caveats: the 12 relevance label sets in `evals/jd_relevance_labels.json` were hand-labeled by a single
+annotator, so matching scores are indicative. Precision@3 is capped when a job has fewer than three
+relevant projects (the two Android roles have one). The fabricated claims are deterministic mutations
+of real metrics, not LLM outputs. Job postings in `data/target_jobs.json` are real postings copied from
+saved job-report snapshots; required/preferred skills are extracted deterministically by keyword rules,
+which can be noisy (for example "Research" also matches "research root causes").
+
+## Repository layout
+
+~~~
+ares_loop/        schema, exclusions, registry, verifier, skills, seed, workflows, eval harness, CLI
+data/             seed metadata, 12 target postings, registry JSON export
+evals/            relevance labels, eval_report.json, EVAL_SUMMARY.md
+tests/            pytest suite
+.github/workflows/ci.yml
+~~~
+
+## License
+MIT
