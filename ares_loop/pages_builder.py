@@ -15,6 +15,16 @@ from typing import Any
 from .exclusions import ExclusionError, find_excluded
 
 
+def _normalize_latency(raw: dict[str, Any]) -> dict[str, Any]:
+    seed_stats = raw.get("seed_registry_including_claim_verification") or {}
+    rank_stats = raw.get("rank_all_jobs") or {}
+    return {
+        **raw,
+        "seed_verify_median_ms": raw.get("seed_verify_median_ms") or seed_stats.get("median_ms", 0.0),
+        "career_rank_median_ms": raw.get("career_rank_median_ms") or rank_stats.get("median_ms", 0.0),
+    }
+
+
 def _build_payload(
     registry_json: Path,
     career_json: Path,
@@ -81,17 +91,7 @@ def _build_payload(
         "eval": {
             "claim_verifier": ev.get("claim_verifier", {}),
             "matching": ev.get("matching", {}),
-            "latency": {
-                **(ev.get("latency_and_reproducibility") or {}),
-                "seed_verify_median_ms": (
-                    (ev.get("latency_and_reproducibility") or {}).get("seed_verify_median_ms")
-                    or ((ev.get("latency_and_reproducibility") or {}).get("seed_registry_including_claim_verification") or {}).get("median_ms", 0.0)
-                ),
-                "career_rank_median_ms": (
-                    (ev.get("latency_and_reproducibility") or {}).get("career_rank_median_ms")
-                    or ((ev.get("latency_and_reproducibility") or {}).get("rank_all_jobs") or {}).get("median_ms", 0.0)
-                ),
-            },
+            "latency": _normalize_latency(ev.get("latency_and_reproducibility") or {}),
         },
     }
 
