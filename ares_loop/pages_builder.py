@@ -1,6 +1,6 @@
 """Build a portfolio-safe static GitHub Pages dashboard for ares-loop.
 
-Generates a single self-contained static site (index.html + .nojekyll) from
+Generates a self-contained static site (index.html, hud.html + .nojekyll) from
 verified registry data, career-engine rankings, Gap Detector output, and
 evaluation-harness metrics. Enforces the repository exclusion guard on the
 entire rendered payload so excluded terms never reach the public site.
@@ -103,6 +103,15 @@ def _build_payload(
 
 
 TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "pages.html"
+HUD_TEMPLATE_PATH = Path(__file__).resolve().parent / "templates" / "hud.html"
+
+
+def _render(template_path: Path, safe_json: str, name: str) -> str:
+    html = template_path.read_text(encoding="utf-8").replace("__PAYLOAD_JSON__", safe_json)
+    hits = find_excluded(html)
+    if hits:
+        raise ExclusionError(f"Excluded terms found in rendered {name}: {hits}")
+    return html
 
 
 def build_pages(
@@ -115,9 +124,10 @@ def build_pages(
     out_dir.mkdir(parents=True, exist_ok=True)
     # Prevent </script> breakout inside embedded JSON.
     safe_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
-    template = TEMPLATE_PATH.read_text(encoding="utf-8")
-    html = template.replace("__PAYLOAD_JSON__", safe_json)
+    html = _render(TEMPLATE_PATH, safe_json, "index.html")
     index_path = out_dir / "index.html"
     index_path.write_text(html, encoding="utf-8")
+    hud_html = _render(HUD_TEMPLATE_PATH, safe_json, "hud.html")
+    (out_dir / "hud.html").write_text(hud_html, encoding="utf-8")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
     return index_path

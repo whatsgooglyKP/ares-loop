@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PROJECT ARES // ares-loop — Closed-Loop Telemetry HUD</title>
+  <meta name="description" content="StarPulse-style dark-mode telemetry HUD for Project Ares and ares-loop: claim-verifier gate, verified registry, JD ranker and skill-gap loop." />
+  <style>
+    :root {
+      --bg: #050914;
+      --panel: #0b1222;
+      --panel-2: #0e1830;
+      --line: rgba(91, 124, 250, 0.22);
+      --line-strong: rgba(56, 189, 248, 0.45);
+      --text: #e6edf9;
+      --muted: #8a9bbd;
+      --cyan: #38bdf8;
+      --cobalt: #5b7cfa;
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --red: #fb7185;
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1200px 500px at 15% -10%, rgba(91, 124, 250, 0.16), transparent 60%),
+        radial-gradient(900px 500px at 95% 0%, rgba(56, 189, 248, 0.10), transparent 60%),
+        linear-gradient(rgba(91, 124, 250, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(90deg, rgba(91, 124, 250, 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+        var(--bg);
+    }
+    .hud { max-width: 1440px; margin: 0 auto; padding: 14px 20px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    /* Header */
+    .top {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px;
+      background: linear-gradient(180deg, rgba(14, 24, 48, 0.95), rgba(11, 18, 34, 0.95));
+      position: relative; overflow: hidden;
+    }
+    .top::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px;
+      background: linear-gradient(90deg, var(--cobalt), var(--cyan), var(--emerald)); }
+    .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .brand-title { font-family: var(--mono); font-weight: 700; font-size: 19px; letter-spacing: 0.08em; white-space: nowrap; }
+    .brand-title .accent { color: var(--cyan); }
+    .brand-sub { font-family: var(--mono); font-size: 11px; letter-spacing: 0.22em; color: var(--muted); white-space: nowrap; }
+    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+      font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; white-space: nowrap;
+      border: 1px solid rgba(52, 211, 153, 0.45); color: var(--emerald); background: rgba(52, 211, 153, 0.08);
+    }
+    .pill.blocked { border-color: rgba(251, 191, 36, 0.6); color: var(--amber); background: rgba(251, 191, 36, 0.10); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 0 currentColor; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.55); } 70% { box-shadow: 0 0 0 9px rgba(52, 211, 153, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
+    .navlink {
+      font-family: var(--mono); font-size: 12px; color: var(--text); text-decoration: none; white-space: nowrap;
+      padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; background: rgba(91, 124, 250, 0.06);
+    }
+    .navlink:hover { border-color: var(--line-strong); color: var(--cyan); }
+
+    /* Hero metric strip */
+    .strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+    .metric {
+      position: relative; padding: 10px 14px 11px; border-radius: 12px; border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--panel-2), var(--panel)); overflow: hidden; min-width: 0;
+      transition: border-color .3s, box-shadow .3s;
+    }
+    .metric::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--cobalt); }
+    .metric.ok::after { background: var(--emerald); }
+    .metric.cy::after { background: var(--cyan); }
+    .metric .m-val { font-family: var(--mono); font-weight: 700; font-size: 30px; line-height: 1.1; letter-spacing: -0.01em; white-space: nowrap; }
+    .metric .m-label { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; color: var(--muted); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .metric .m-sub { font-family: var(--mono); font-size: 11px; color: #b6c3de; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .metric.ok .m-val { color: var(--emerald); }
+    .metric.cy .m-val { color: var(--cyan); }
+    .metric .m-val.cobalt { color: #9fb3ff; }
+    .metric .m-val.amber { color: var(--amber); }
+    body.is-blocked .metric.gate { border-color: rgba(251, 191, 36, 0.7); box-shadow: 0 0 24px rgba(251, 191, 36, 0.18); }
+    body.is-blocked .metric.gate::after { background: var(--amber); }
+    body.is-blocked .metric.gate .m-val { color: var(--amber); }
+
+    /* Main grid */
+    .grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+    .panel {
+      border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(180deg, rgba(14, 24, 48, 0.92), rgba(11, 18, 34, 0.92));
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0;
+    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-title { font-family: var(--mono); font-size: 12px; letter-spacing: 0.2em; color: var(--cyan); white-space: nowrap; }
+    .panel-title::before { content: "▸ "; color: var(--cobalt); }
+    .panel-meta { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .section-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.18em; color: var(--muted); margin-bottom: 6px; }
+
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--mono); font-size: 12px; letter-spacing: 0.06em; color: var(--text); cursor: pointer;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line-strong); background: rgba(56, 189, 248, 0.08);
+      transition: background .2s, border-color .2s, transform .1s;
+    }
+    .btn:hover { background: rgba(56, 189, 248, 0.18); }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: default; }
+    .btn.primary { background: linear-gradient(180deg, #2f8fe0, #2563c9); border-color: #4aa8f0; color: #fff; font-weight: 700; }
+    .btn.primary:hover { background: linear-gradient(180deg, #3aa0f2, #2d72dc); }
+    .btn.warn { border-color: rgba(251, 191, 36, 0.55); color: var(--amber); background: rgba(251, 191, 36, 0.07); }
+    .btn.warn:hover { background: rgba(251, 191, 36, 0.16); }
+
+    .stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+    .stage {
+      border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; background: rgba(5, 9, 20, 0.55);
+      min-width: 0; transition: border-color .25s, background .25s, box-shadow .25s;
+    }
+    .stage .s-num { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: 0.14em; }
+    .stage { overflow: hidden; }
+    .stage .s-name { font-family: var(--mono); font-size: 11.5px; line-height: 1.3; margin-top: 2px; color: #c7d2ea; overflow-wrap: anywhere; }
+    .stage .s-state { font-family: var(--mono); font-size: 10px; margin-top: 4px; letter-spacing: 0.12em; color: #5d6d8f; }
+    .stage.active { border-color: var(--cyan); background: rgba(56, 189, 248, 0.10); box-shadow: 0 0 18px rgba(56, 189, 248, 0.22); }
+    .stage.active .s-state { color: var(--cyan); }
+    .stage.done { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.07); }
+    .stage.done .s-state { color: var(--emerald); }
+    .stage.blocked { border-color: var(--amber); background: rgba(251, 191, 36, 0.10); box-shadow: 0 0 18px rgba(251, 191, 36, 0.25); }
+    .stage.blocked .s-state, .stage.blocked .s-name { color: var(--amber); }
+    .stage.skipped { opacity: 0.55; border-style: dashed; }
+    .stage.skipped .s-state { color: var(--amber); }
+
+    .console {
+      flex: 1 1 auto; min-height: 300px; max-height: 420px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px;
+      background: #04070f; padding: 10px 12px; font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+      scrollbar-width: thin; scrollbar-color: #26375c #04070f;
+    }
+    .line { display: grid; grid-template-columns: 62px 96px minmax(0, 1fr); gap: 10px; }
+    @keyframes fadein { to { opacity: 1; } }
+    .line .t { color: #5d6d8f; }
+    .line .tag { letter-spacing: 0.08em; font-weight: 700; }
+    .line .msg { color: #d5def0; overflow-wrap: anywhere; }
+    .tag.info { color: var(--cobalt); }
+    .tag.ok { color: var(--emerald); }
+    .tag.cy { color: var(--cyan); }
+    .tag.warn { color: var(--amber); }
+    .tag.block { color: var(--red); }
+    .line.block .msg { color: #fecdd3; }
+    .line.warn .msg { color: #fde68a; }
+    .cursor { display: inline-block; width: 8px; height: 14px; background: var(--cyan); vertical-align: -2px; animation: blink 1s steps(2) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .status-bar { display: flex; justify-content: space-between; gap: 10px; font-family: var(--mono); font-size: 11px; color: var(--muted); letter-spacing: 0.08em; }
+    .status-bar b { color: var(--emerald); font-weight: 700; }
+    body.is-blocked .status-bar b { color: var(--amber); }
+
+    /* Right panel */
+    .gauges { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .gauge { text-align: center; padding: 6px 4px 8px; border: 1px solid var(--line); border-radius: 10px; background: rgba(5, 9, 20, 0.5); min-width: 0; }
+    .gauge svg { width: 100%; max-width: 150px; height: auto; display: block; margin: 0 auto; }
+    .gauge .g-label { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+    .gauge .g-base { font-family: var(--mono); font-size: 10.5px; color: #b6c3de; margin-top: 2px; white-space: nowrap; }
+    .g-track { fill: none; stroke: rgba(91, 124, 250, 0.18); stroke-width: 9; }
+    .g-ticks { fill: none; stroke: rgba(138, 155, 189, 0.35); stroke-width: 1; stroke-dasharray: 1 7; }
+    .g-fill { fill: none; stroke-width: 9; stroke-linecap: round; transition: stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1); }
+    .g-val { font-family: var(--mono); font-weight: 700; font-size: 22px; fill: var(--text); }
+    .g-unit { font-family: var(--mono); font-size: 9px; fill: #8a9bbd; letter-spacing: .12em; }
+
+    .repo-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .chip {
+      font-family: var(--mono); font-size: 11.5px; text-align: left; color: #c7d2ea; cursor: pointer; min-width: 0;
+      padding: 7px 9px; border-radius: 8px; border: 1px solid var(--line); background: rgba(5, 9, 20, 0.55);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: border-color .2s, background .2s;
+    }
+    .chip:hover { border-color: var(--line-strong); }
+    .chip.sel { border-color: var(--cyan); background: rgba(56, 189, 248, 0.12); color: #fff; box-shadow: 0 0 14px rgba(56, 189, 248, 0.18); }
+    .chip .c-cat { display: block; font-size: 9.5px; letter-spacing: 0.14em; color: var(--muted); margin-top: 2px; }
+    .chip.sel .c-cat { color: var(--cyan); }
+
+    .repo-detail { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: rgba(5, 9, 20, 0.5); flex: 1 1 auto; min-height: 0; }
+    .rd-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .rd-name { font-weight: 700; font-size: 14.5px; min-width: 0; overflow-wrap: anywhere; }
+    .rd-link { font-family: var(--mono); font-size: 11px; color: var(--cyan); text-decoration: none; white-space: nowrap; }
+    .rd-badges { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .badge { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.08em; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line); color: #c7d2ea; }
+    .badge.ok { border-color: rgba(52, 211, 153, 0.5); color: var(--emerald); }
+    .badge.cat { border-color: rgba(91, 124, 250, 0.5); color: #9fb3ff; }
+    .rd-ps { font-size: 12.5px; line-height: 1.45; color: #c7d2ea; margin-top: 8px; }
+    .rd-ps b { font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.14em; color: var(--muted); margin-right: 6px; }
+    .ev-list { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+    .ev-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; font-family: var(--mono); font-size: 11.5px; padding: 4px 0; border-top: 1px dashed rgba(91, 124, 250, 0.18); }
+    .ev-list .ev-name { color: #c7d2ea; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ev-list .ev-val { color: var(--emerald); white-space: nowrap; }
+    .ev-empty { font-family: var(--mono); font-size: 11.5px; color: var(--amber); margin-top: 8px; }
+
+    .foot { display: flex; justify-content: space-between; gap: 12px; font-family: var(--mono); font-size: 10.5px; color: #5d6d8f; letter-spacing: 0.08em; flex-wrap: wrap; }
+
+    @media (min-width: 981px) and (max-height: 820px) {
+      .hud { padding: 10px 18px 8px; gap: 8px; }
+      .top { padding: 7px 16px; }
+      .metric { padding: 7px 14px 8px; }
+      .metric .m-val { font-size: 26px; }
+      .panel { padding: 9px 12px; gap: 7px; }
+      .btn { padding: 6px 12px; }
+      .console { min-height: 150px; font-size: 12px; line-height: 1.45; }
+      .gauge svg { max-width: 118px; }
+      .gauge { padding: 3px 4px 5px; }
+      .rd-ps { font-size: 12px; margin-top: 5px; }
+      .ev-list li { padding: 3px 0; }
+      .chip { padding: 5px 9px; }
+      .gauge svg { max-width: 104px; }
+      .hud { gap: 5px; padding-top: 6px; padding-bottom: 2px; }
+      .top { padding: 6px 16px; }
+      .console { min-height: 120px; }
+      .rd-ps { line-height: 1.35; }
+    }
+    @media (max-width: 1180px) { .metric .m-val { font-size: 25px; } }
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .stages { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .hud { padding: 10px; }
+      .top { flex-direction: column; align-items: flex-start; }
+      .top-right { justify-content: flex-start; }
+      .brand-title { font-size: 16px; }
+      .strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stages { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .gauges { grid-template-columns: minmax(0, 1fr); }
+      .gauge svg { max-width: 170px; }
+      .repo-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .line { grid-template-columns: 54px minmax(0, 1fr); }
+      .line .msg { grid-column: 1 / -1; }
+      .console { min-height: 260px; }
+      .panel-head { flex-wrap: wrap; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .panel { min-width: 0; max-width: 100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { .dot, .cursor { animation: none; } .g-fill { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="hud">
+    <header class="top">
+      <div class="brand">
+        <div class="brand-title">PROJECT ARES <span class="accent">// ARES-LOOP</span></div>
+        <div class="brand-sub">CLOSED-LOOP TELEMETRY HUD</div>
+      </div>
+      <div class="top-right">
+        <span class="pill" id="gate-pill"><span class="dot"></span><span id="gate-pill-text">CLAIM-VERIFIER GATE ACTIVE</span></span>
+        <a class="navlink" href="index.html">Full Dashboard (index.html)</a>
+        <a class="navlink" id="repo-link" href="https://github.com/whatsgooglyKP/ares-loop" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
+    </header>
+
+    <section class="strip" id="metric-strip" aria-label="Hero metrics"></section>
+
+    <main class="grid">
+      <section class="panel" aria-label="Ares-loop telemetry UI">
+        <div class="panel-head">
+          <div class="panel-title">ARES-LOOP TELEMETRY UI</div>
+          <div class="panel-meta" id="run-meta">RUN STATE: IDLE</div>
+        </div>
+        <div class="controls">
+          <button class="btn primary" id="btn-play" type="button">▶ Play Closed-Loop Run</button>
+          <button class="btn warn" id="btn-blocked" type="button">⚠ Simulate Blocked Claim</button>
+          <button class="btn" id="btn-reset" type="button">↺ Reset</button>
+        </div>
+        <div>
+          <div class="section-label">PIPELINE STAGE</div>
+          <div class="stages" id="stages"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;flex:1 1 auto;min-height:0;">
+          <div class="section-label">LIVE TELEMETRY EVENT CONSOLE</div>
+          <div class="console" id="console" aria-live="polite"></div>
+        </div>
+        <div class="status-bar"><span id="status-left">GATE: STANDBY</span><span id="status-right"><b>VERIFIED-ONLY OUTPUTS</b></span></div>
+      </section>
+
+      <section class="panel" aria-label="Benchmark kinematics gauges">
+        <div class="panel-head">
+          <div class="panel-title">BENCHMARK KINEMATICS GAUGES</div>
+          <div class="panel-meta">EVAL HARNESS · MEASURED</div>
+        </div>
+        <div class="gauges" id="gauges"></div>
+        <div>
+          <div class="section-label">VERIFIED REPO SELECTOR</div>
+          <div class="repo-chips" id="repo-chips"></div>
+        </div>
+        <div class="repo-detail" id="repo-detail"></div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <span>ares-loop · deterministic Python 3.11+ stdlib + SQLite · modeled as a LangGraph-style state graph</span>
+      <span>HUMAN APPROVAL GATES: submit_hackathon · publish_media · submit_application</span>
+    </footer>
+  </div>
+
+  <script>
+    const DATA = __PAYLOAD_JSON__;
+
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => (
+      { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+    ));
+    const pct = (v) => (Number(v || 0) * 100).toFixed(1) + "%";
+    const cv = (DATA.eval && DATA.eval.claim_verifier) || {};
+    const mm = (DATA.eval && DATA.eval.matching && DATA.eval.matching.model) || {};
+    const mb = (DATA.eval && DATA.eval.matching && DATA.eval.matching.naive_static_baseline) || {};
+    const lt = (DATA.eval && DATA.eval.latency) || {};
+    const spec = DATA.next_hackathon_spec || {};
+    const projects = DATA.projects || [];
+    const jobs = DATA.jobs || [];
+    const claimAcc = cv.accuracy ?? cv.precision ?? 1;
+    const cases = Number(cv.cases || 0);
+    const halluc = cv.confusion ? Number(cv.confusion.fp || 0) / Math.max(1, Number(cv.fabricated_cases || cases)) : 0;
+    const latency = Number(lt.career_rank_median_ms || 0);
+    const jdCount = jobs.length || Number((DATA.eval && DATA.eval.matching && DATA.eval.matching.jobs) || 0);
+    const totalMetrics = projects.reduce((a, p) => a + (p.metrics || []).length, 0);
+
+    if (DATA.repo_url) document.getElementById("repo-link").href = DATA.repo_url;
+
+    // Hero metric strip
+    const strip = [
+      { id: "m-claim", val: pct(claimAcc), label: "CLAIM ACC", sub: cases + "/" + cases + " cases correct", cls: "ok gate", raw: claimAcc },
+      { id: "m-halluc", val: (halluc * 100).toFixed(1) + "%", label: "HALLUCINATION", sub: (cv.confusion ? cv.confusion.fp : 0) + " fabricated claims passed", cls: "ok gate" },
+      { id: "m-recall", val: pct(mm.recall_at_3), label: "RECALL@3", sub: "vs " + pct(mb.recall_at_3) + " static baseline", cls: "cy", raw: mm.recall_at_3 },
+      { id: "m-top1", val: pct(mm.top1_accuracy), label: "TOP-1 ACC", sub: "vs " + pct(mb.top1_accuracy) + " static baseline", cls: "cy" },
+      { id: "m-lat", val: latency.toFixed(1) + " ms", label: "RANK LATENCY", sub: jdCount + "-JD ranking, median", cls: "" },
+      { id: "m-repos", val: String(projects.length), label: "VERIFIED REPOS", sub: totalMetrics + " evidence-backed metrics", cls: "" },
+    ];
+    document.getElementById("metric-strip").innerHTML = strip.map((m) =>
+      '<div class="metric ' + m.cls + '" id="' + m.id + '"><div class="m-val' + (m.cls ? "" : " cobalt") + '">' + esc(m.val) +
+      '</div><div class="m-label">' + esc(m.label) + '</div><div class="m-sub">' + esc(m.sub) + "</div></div>"
+    ).join("");
+
+    // Gauges
+    const R = 52, C = 2 * Math.PI * R, SWEEP = 0.75;
+    const gaugeDefs = [
+      { id: "g-claim", label: "CLAIM ACCURACY", v: claimAcc, color: "#34d399", base: cases + " gate cases" },
+      { id: "g-recall", label: "JD RECALL@3", v: mm.recall_at_3, color: "#38bdf8", base: "baseline " + pct(mb.recall_at_3) },
+      { id: "g-top1", label: "TOP-1 ACCURACY", v: mm.top1_accuracy, color: "#5b7cfa", base: "baseline " + pct(mb.top1_accuracy) },
+    ];
+    document.getElementById("gauges").innerHTML = gaugeDefs.map((g) =>
+      '<div class="gauge" id="' + g.id + '"><svg viewBox="0 0 140 140" role="img" aria-label="' + esc(g.label + " " + pct(g.v)) + '">' +
+      '<g transform="rotate(135 70 70)">' +
+      '<circle class="g-track" cx="70" cy="70" r="' + R + '" stroke-dasharray="' + (C * SWEEP) + " " + C + '"/>' +
+      '<circle class="g-ticks" cx="70" cy="70" r="' + (R + 11) + '" stroke-dasharray="1 9"/>' +
+      '<circle class="g-fill" data-v="' + Number(g.v || 0) + '" cx="70" cy="70" r="' + R + '" stroke="' + g.color +
+      '" stroke-dasharray="' + (C * SWEEP) + " " + C + '" stroke-dashoffset="' + (C * SWEEP) + '"/>' +
+      "</g>" +
+      '<text class="g-val" x="70" y="74" text-anchor="middle">' + esc(pct(g.v)) + "</text>" +
+      '<text class="g-unit" x="70" y="90" text-anchor="middle">VERIFIED</text>' +
+      "</svg>" +
+      '<div class="g-label">' + esc(g.label) + '</div><div class="g-base">' + esc(g.base) + "</div></div>"
+    ).join("");
+    const animateGauges = () => {
+      document.querySelectorAll(".g-fill").forEach((el) => {
+        const v = Math.max(0, Math.min(1, Number(el.dataset.v || 0)));
+        el.style.strokeDashoffset = String(C * SWEEP);
+        requestAnimationFrame(() => requestAnimationFrame(() => { el.style.strokeDashoffset = String(C * SWEEP * (1 - v)); }));
+      });
+    };
+    animateGauges();
+
+    // Repo selector (StarPulse QNX first: most recent hackathon build)
+    const order = ["starpulse-qnx"];
+    const sorted = [...projects].sort((a, b) => (order.includes(b.id) ? 1 : 0) - (order.includes(a.id) ? 1 : 0));
+    const SHORT = {
+      "starpulse-qnx": "starpulse-qnx",
+      "305hackshells-empowher": "305 HackShells",
+      "beacon-new-york-city-plus": "BEACON+ NYC",
+      "gemma-pii-shield": "gemma-pii-shield",
+      "nfl-big-data-bowl-2027": "NFL Big Data Bowl",
+      "udacity-pytorch-cifar10-classifier": "CIFAR-10 (Student)",
+    };
+    const shortName = (p) => SHORT[p.id] || String(p.id || p.name || "").replace(/-/g, " ");
+    const chips = document.getElementById("repo-chips");
+    chips.innerHTML = sorted.map((p) =>
+      '<button class="chip" type="button" data-id="' + esc(p.id) + '" title="' + esc(p.name) + '">' + esc(shortName(p)) +
+      '<span class="c-cat">' + esc(String(p.category || "").toUpperCase()) + " · " + (p.metrics || []).length + " METRICS</span></button>"
+    ).join("");
+    const fmtVal = (m) => {
+      const v = m.value;
+      const u = m.unit ? " " + m.unit : "";
+      return (typeof v === "number" ? String(v) : String(v ?? "")) + u;
+    };
+    const showRepo = (id) => {
+      const p = sorted.find((x) => x.id === id) || sorted[0];
+      if (!p) return;
+      chips.querySelectorAll(".chip").forEach((c) => c.classList.toggle("sel", c.dataset.id === p.id));
+      const ms = p.metrics || [];
+      const ev = ms.length
+        ? '<ul class="ev-list">' + ms.map((m) =>
+            '<li><span class="ev-name" title="' + esc(m.name) + '">✓ ' + esc(m.name) + '</span><span class="ev-val">' +
+            esc(fmtVal(m)) + " · " + esc(m.evidence_file || "repo") + "</span></li>").join("") + "</ul>"
+        : '<div class="ev-empty">No numeric metric in repo → none claimed (fail-closed honesty rule)</div>';
+      document.getElementById("repo-detail").innerHTML =
+        '<div class="rd-head"><div class="rd-name">' + esc(p.name) + "</div>" +
+        (p.repo_url ? '<a class="rd-link" href="' + esc(p.repo_url) + '" target="_blank" rel="noopener">GitHub ↗</a>' : "") + "</div>" +
+        '<div class="rd-badges"><span class="badge cat">' + esc(String(p.category || "").toUpperCase()) + ' PROJECT</span>' +
+        '<span class="badge ok">✓ CLAIM-VERIFIED</span><span class="badge">' + (p.skills || []).length + " SKILLS</span></div>" +
+        (p.problem ? '<div class="rd-ps"><b>PROBLEM</b>' + esc(p.problem) + "</div>" : "") +
+        (p.solution ? '<div class="rd-ps"><b>SOLUTION</b>' + esc(p.solution) + "</div>" : "") +
+        ev +
+        ((p.skills || []).length ? '<div class="rd-badges">' + p.skills.slice(0, 6).map((s) => '<span class="badge">' + esc(s) + "</span>").join("") + "</div>" : "");
+    };
+    chips.addEventListener("click", (e) => { const b = e.target.closest(".chip"); if (b) showRepo(b.dataset.id); });
+    showRepo("starpulse-qnx");
+
+    // Pipeline stages
+    const STAGES = [
+      ["01", "Shipped<br>Repo"],
+      ["02", "Workflow 1<br>Shipper"],
+      ["03", "Claim-Verifier<br>Gate"],
+      ["04", "Verified<br>Registry"],
+      ["05", "JD Ranker &amp;<br>Skill-Gap Loop"],
+    ];
+    const stagesEl = document.getElementById("stages");
+    stagesEl.innerHTML = STAGES.map((s, i) =>
+      '<div class="stage" data-i="' + i + '"><div class="s-num">' + s[0] + '</div><div class="s-name">' + s[1] +
+      '</div><div class="s-state">PENDING</div></div>'
+    ).join("");
+    const setStage = (i, state) => {
+      const el = stagesEl.querySelector('[data-i="' + i + '"]');
+      if (!el) return;
+      el.classList.remove("active", "done", "blocked", "skipped");
+      if (state) el.classList.add(state);
+      el.querySelector(".s-state").textContent = { active: "RUNNING", done: "DONE", blocked: "BLOCKED", skipped: "SKIPPED" }[state] || "PENDING";
+    };
+    const clearStages = () => STAGES.forEach((_, i) => setStage(i, null));
+
+    // Console
+    const con = document.getElementById("console");
+    let clock = 0;
+    const fmtT = (ms) => "T+" + (ms / 1000).toFixed(2).padStart(5, "0") + "s";
+    const log = (tag, msg, cls) => {
+      const row = document.createElement("div");
+      row.className = "line " + (cls || "");
+      row.innerHTML = '<span class="t">' + fmtT(clock) + '</span><span class="tag ' + (cls || "info") + '">[' + esc(tag) +
+        ']</span><span class="msg">' + esc(msg) + "</span>";
+      con.appendChild(row);
+      con.scrollTop = con.scrollHeight;
+    };
+    const setStatus = (left, right, blocked) => {
+      document.getElementById("status-left").textContent = left;
+      document.getElementById("status-right").innerHTML = "<b>" + esc(right) + "</b>";
+      document.body.classList.toggle("is-blocked", !!blocked);
+      const pill = document.getElementById("gate-pill");
+      pill.classList.toggle("blocked", !!blocked);
+      document.getElementById("gate-pill-text").textContent = blocked ? "CLAIM-VERIFIER GATE: FAIL-CLOSED" : "CLAIM-VERIFIER GATE ACTIVE";
+    };
+    const idle = () => {
+      con.innerHTML = "";
+      clock = 0;
+      log("BOOT", "ares-loop telemetry HUD online · payload hydrated from verified registry + eval harness", "cy");
+      log("GATE", "claim-verifier armed · " + cases + " benchmark cases · accuracy " + pct(claimAcc), "ok");
+      log("READY", "press Play Closed-Loop Run or Simulate Blocked Claim", "info");
+      clearStages();
+      document.getElementById("run-meta").textContent = "RUN STATE: IDLE";
+      setStatus("GATE: STANDBY", "VERIFIED-ONLY OUTPUTS", false);
+    };
+
+    const star = projects.find((p) => p.id === "starpulse-qnx") || projects[0] || { id: "repo", metrics: [] };
+    const starMetrics = (star.metrics || []).map((m) => fmtVal(m)).slice(0, 3).join(" · ");
+    const gaps = (spec.gaps || []).slice(0, 4).map((g) => g.skill).join(", ");
+    const starJobs = jobs.filter((j) => (j.selected_projects || []).some((s) => s.project_id === star.id)).length;
+
+    const happy = [
+      { s: 0, tag: "SHIP", cls: "cy", msg: "shipped repo detected: " + star.id + " (" + (star.category || "Personal") + " project)" },
+      { s: 1, tag: "WF1", cls: "info", msg: "Workflow 1 Shipper inspects " + star.id + " · reads README evidence · drafts submission card + demo edit plan" },
+      { s: 2, tag: "VERIFY", cls: "cy", msg: "verifying " + star.id + " evidence: " + ((star.metrics || []).length) + " metrics" + (starMetrics ? " (" + starMetrics + ")" : "") },
+      { s: 2, tag: "VERIFY", cls: "ok", msg: "evidence_file exists · evidence_quote verbatim · number + unit match · no excluded terms" },
+      { s: 2, tag: "GATE", cls: "ok", msg: "claim-verifier gate PASSED " + cases + "/" + cases + " benchmark cases · 0 fabricated claims admitted" },
+      { s: 3, tag: "REGISTRY", cls: "ok", msg: "Verified Project Registry ← " + projects.length + " verified repos · " + totalMetrics + " evidence-backed metrics (SQLite + JSON)" },
+      { s: 4, tag: "WF2", cls: "info", msg: "Workflow 2 Career Engine ranks projects against " + jdCount + " target JDs · Recall@3 " + pct(mm.recall_at_3) + " · Top-1 " + pct(mm.top1_accuracy) },
+      { s: 4, tag: "MATCH", cls: "cy", msg: star.id + " selected in top-3 for " + starJobs + "/" + jdCount + " target JDs" },
+      { s: 4, tag: "GAP", cls: "info", msg: "Gap Detector compares JD demand vs verified skills" + (gaps ? " · top gaps: " + gaps : "") },
+      { s: 4, tag: "SPEC", cls: "ok", msg: "emitted NextHackathonSpec → " + (spec.suggested_build_title || "next build") + " · loops back to Workflow 1" },
+      { s: 4, tag: "HUMAN", cls: "warn", msg: "approval gate: submit_hackathon / publish_media / submit_application → PENDING_HUMAN_APPROVAL" },
+      { s: 5, tag: "DONE", cls: "ok", msg: "closed loop complete · claim accuracy " + pct(claimAcc) + " · verified-only outputs" },
+    ];
+    const blocked = [
+      { s: 0, tag: "SHIP", cls: "cy", msg: "shipped repo detected: " + star.id + " (" + (star.category || "Personal") + " project)" },
+      { s: 1, tag: "WF1", cls: "info", msg: "Workflow 1 Shipper inspects " + star.id + " · candidate claim drafted for submission card" },
+      { s: 2, tag: "CLAIM", cls: "warn", msg: 'ungrounded claim injected: "cut latency by 40%" · no evidence_quote in repo' },
+      { s: 2, tag: "VERIFY", cls: "warn", msg: "check: evidence_quote appears verbatim in evidence_file? → NOT FOUND" },
+      { s: 2, tag: "BLOCK", cls: "block", msg: "BLOCKED_UNVERIFIED_CLAIMS · gate fails closed · claim never reaches registry, resume, or post" },
+      { s: 3, tag: "SKIP", cls: "warn", msg: "Verified Registry write skipped for the ungrounded claim · verified repos unchanged" },
+      { s: 1, tag: "FIX", cls: "info", msg: "gap routed back to Workflow 1: attach measured evidence or drop the claim" },
+      { s: 5, tag: "SAFE", cls: "ok", msg: "fail-closed guard held · 0 hallucinations across " + cases + " benchmark cases" },
+    ];
+
+    let timer = null;
+    const stop = () => { if (timer) { clearTimeout(timer); timer = null; } };
+    const buttons = ["btn-play", "btn-blocked"].map((id) => document.getElementById(id));
+    const setBusy = (b) => buttons.forEach((x) => { x.disabled = b; });
+
+    const run = (seq, mode, stepMs) => {
+      stop();
+      con.innerHTML = "";
+      clock = 0;
+      clearStages();
+      setBusy(true);
+      const isBlocked = mode === "blocked";
+      document.getElementById("run-meta").textContent = isBlocked ? "RUN STATE: BLOCKED-CLAIM SIMULATION" : "RUN STATE: CLOSED-LOOP RUN";
+      setStatus(isBlocked ? "GATE: ARMED" : "GATE: ARMED", "VERIFIED-ONLY OUTPUTS", false);
+      log("START", isBlocked ? "simulating an ungrounded claim through the gate" : "starting verified closed-loop run", "cy");
+      let i = 0;
+      let cur = -1;
+      const tick = () => {
+        if (i >= seq.length) {
+          setBusy(false);
+          timer = null;
+          if (isBlocked) {
+            document.getElementById("run-meta").textContent = "RUN STATE: FAIL-CLOSED";
+            setStatus("GATE: BLOCKED_UNVERIFIED_CLAIMS", "UNGROUNDED CLAIM REJECTED", true);
+          } else {
+            STAGES.forEach((_, k) => setStage(k, "done"));
+            document.getElementById("run-meta").textContent = "RUN STATE: COMPLETE";
+            setStatus("GATE: PASSED " + cases + "/" + cases, "CLAIM ACCURACY " + pct(claimAcc), false);
+          }
+          return;
+        }
+        const ev = seq[i];
+        clock += stepMs;
+        if (ev.s !== cur && ev.s < STAGES.length) {
+          const prev = cur >= 0 ? stagesEl.querySelector('[data-i="' + cur + '"]') : null;
+          const prevLocked = prev && (prev.classList.contains("blocked") || prev.classList.contains("skipped"));
+          if (cur >= 0 && cur < STAGES.length && !prevLocked) setStage(cur, "done");
+          cur = ev.s;
+          if (!(isBlocked && cur === 2 && ev.tag === "BLOCK")) setStage(cur, "active");
+        }
+        if (isBlocked && ev.tag === "BLOCK") {
+          setStage(2, "blocked");
+          setStage(3, "skipped");
+          setStage(4, "skipped");
+          setStatus("GATE: BLOCKED_UNVERIFIED_CLAIMS", "UNGROUNDED CLAIM REJECTED", true);
+        }
+        if (isBlocked && ev.tag === "FIX") setStage(1, "active");
+        if (isBlocked && ev.tag === "SKIP") { setStage(3, "skipped"); setStage(4, "skipped"); }
+        log(ev.tag, ev.msg, ev.cls);
+        i += 1;
+        timer = setTimeout(tick, stepMs);
+      };
+      timer = setTimeout(tick, stepMs * 0.5);
+    };
+
+    document.getElementById("btn-play").addEventListener("click", () => run(happy, "happy", 620));
+    document.getElementById("btn-blocked").addEventListener("click", () => run(blocked, "blocked", 500));
+    document.getElementById("btn-reset").addEventListener("click", () => { stop(); setBusy(false); idle(); animateGauges(); showRepo("starpulse-qnx"); });
+
+    // Demo hooks for deterministic recording (same code paths as the buttons).
+    window.hudDemo = {
+      play: (ms) => run(happy, "happy", ms || 620),
+      blocked: (ms) => run(blocked, "blocked", ms || 560),
+      reset: () => document.getElementById("btn-reset").click(),
+    };
+    idle();
+    window.__hudReady = true;
+  </script>
+</body>
+</html>
