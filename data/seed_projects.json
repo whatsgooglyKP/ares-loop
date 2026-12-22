@@ -39,23 +39,83 @@
         {
           "name": "QNX native IPC round trip p50 (jitter_bench, 10,000 samples)",
           "value": 1.81,
-          "unit": "µs",
+          "unit": "\u00b5s",
           "evidence_file": "README.md",
-          "evidence_quote": "p50 **1.810 µs**, p95 **3.564 µs**, p99 118.766 µs"
+          "evidence_quote": "p50 **1.810 \u00b5s**, p95 **3.564 \u00b5s**, p99 118.766 \u00b5s"
         },
         {
           "name": "QNX native IPC round trip p95 (jitter_bench, 10,000 samples)",
           "value": 3.564,
-          "unit": "µs",
+          "unit": "\u00b5s",
           "evidence_file": "README.md",
-          "evidence_quote": "p50 **1.810 µs**, p95 **3.564 µs**, p99 118.766 µs"
+          "evidence_quote": "p50 **1.810 \u00b5s**, p95 **3.564 \u00b5s**, p99 118.766 \u00b5s"
         },
         {
           "name": "Dish poll to QNX black-box incident delay, median (low end of per-recording range)",
           "value": 122,
           "unit": "ms",
           "evidence_file": "README.md",
-          "evidence_quote": "median **122–221 ms** per recording"
+          "evidence_quote": "median **122\u2013221 ms** per recording"
+        }
+      ]
+    },
+    {
+      "project_id": "blast-radius",
+      "name": "Blast Radius",
+      "category": "Personal",
+      "repo_dir": "blast-radius",
+      "repo_url": "https://github.com/whatsgooglyKP/blast-radius",
+      "live_url": null,
+      "video_url": "https://www.youtube.com/watch?v=ALS4nHTkDzg",
+      "problem": "A pull request diff shows what changed, not what it touches across blockers, past incidents, engineering decisions, reviewers, and company goals.",
+      "solution": "Built two Atlassian Forge apps (a Bitbucket PR risk panel and informational merge check plus a Jira/Confluence Context app with Command Center, issue panel, weekly Confluence risk digest, and a 6-action Rovo agent) connected via shared-secret webtriggers.",
+      "tech_stack": [
+        "JavaScript",
+        "Node.js",
+        "Atlassian Forge",
+        "UI Kit",
+        "Rovo Agent",
+        "Bitbucket REST API",
+        "Confluence REST API",
+        "GitHub Actions"
+      ],
+      "skills": [
+        "JavaScript",
+        "Node.js",
+        "AI Agents",
+        "Developer Tools",
+        "REST APIs",
+        "Atlassian Forge",
+        "CI/CD",
+        "Unit Testing"
+      ],
+      "domains": [
+        "devtools",
+        "ai-agents",
+        "backend",
+        "enterprise"
+      ],
+      "metrics": [
+        {
+          "name": "Context app (jira-rovo) unit tests",
+          "value": 63,
+          "unit": "tests",
+          "evidence_file": "README.md",
+          "evidence_quote": "cd apps/jira-rovo && npm test      # 63 tests: goals, reviewers, PR lookup, 6 Rovo actions, risk policy, Command Center, issue panel, release readiness, hardening"
+        },
+        {
+          "name": "PR app (bitbucket-pr) unit tests",
+          "value": 30,
+          "unit": "tests",
+          "evidence_file": "README.md",
+          "evidence_quote": "cd apps/bitbucket-pr && npm test   # 30 tests: PR risk scoring, risk breakdown, copyable review brief, CODEOWNERS, Jira key filtering, reviewers, connection code, settings"
+        },
+        {
+          "name": "Rovo agent actions",
+          "value": 6,
+          "unit": "actions",
+          "evidence_file": "README.md",
+          "evidence_quote": "6 Rovo actions, risk policy, Command Center, issue panel, release readiness, hardening"
         }
       ]
     },
@@ -172,14 +232,14 @@
           "value": 0.63,
           "unit": "rho",
           "evidence_file": "README.md",
-          "evidence_quote": "Spearman ρ = +0.63, draft-year-controlled ρ = +0.63"
+          "evidence_quote": "Spearman \u03c1 = +0.63, draft-year-controlled \u03c1 = +0.63"
         },
         {
           "name": "Defensive line: official 10-yard split vs pressure rate, draft-year-controlled rho (n=72)",
           "value": -0.47,
           "unit": "rho",
           "evidence_file": "README.md",
-          "evidence_quote": "draft-year-controlled ρ = −0.47, 95% CI −0.65 to −0.24, Holm p = 0.00016"
+          "evidence_quote": "draft-year-controlled \u03c1 = \u22120.47, 95% CI \u22120.65 to \u22120.24, Holm p = 0.00016"
         }
       ]
     },
@@ -241,7 +301,7 @@
           "value": 0.679,
           "unit": "R^2",
           "evidence_file": "README.md",
-          "evidence_quote": "| R² (pooled OOF) | 0.679 | 0.000 |"
+          "evidence_quote": "| R\u00b2 (pooled OOF) | 0.679 | 0.000 |"
         },
         {
           "name": "Python automated tests passed",

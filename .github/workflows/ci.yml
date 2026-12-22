@@ -21,7 +21,7 @@ jobs:
       - name: Fetch Kevin's public flagship repos (read-only evidence clones)
         run: |
           mkdir -p clones
-          for r in starpulse-qnx gemma-pii-shield NFL-Big-Data-Bowl-2027-Combine-Testing.v1 beacon-new-york-city-plus 305HACKSHELLS-September2026 Udacity-ML-PyTorch-Image-Classifier-Project; do
+          for r in starpulse-qnx blast-radius gemma-pii-shield NFL-Big-Data-Bowl-2027-Combine-Testing.v1 beacon-new-york-city-plus 305HACKSHELLS-September2026 Udacity-ML-PyTorch-Image-Classifier-Project; do
             git clone --quiet "https://github.com/whatsgooglyKP/$r.git" "clones/$r"
           done
       - name: Unit tests

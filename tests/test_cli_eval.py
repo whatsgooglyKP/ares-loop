@@ -39,7 +39,7 @@ def test_claim_benchmark_has_real_and_fabricated_cases():
     cases = build_claim_benchmark(DEFAULT_CLONES)
     kinds = {c["kind"] for c in cases}
     assert {"real", "altered_value", "excluded_term", "missing_evidence_file"} <= kinds
-    assert sum(c["expected_pass"] for c in cases) == 17
+    assert sum(c["expected_pass"] for c in cases) == 20
 
 
 @needs_clones

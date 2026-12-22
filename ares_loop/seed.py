@@ -22,6 +22,7 @@ DEFAULT_CLONES = Path(os.environ.get("ARES_CLONES_DIR", "/workspace/workflows/gi
 # style lint has been run on these repos yet.
 LOCAL_CI_TEST_RESULTS: dict[str, bool] = {
     "starpulse-qnx": True,
+    "blast-radius": True,
     "gemma-pii-shield": True,
     "NFL-Big-Data-Bowl-2027-Combine-Testing.v1": True,
     "beacon-new-york-city-plus": True,
