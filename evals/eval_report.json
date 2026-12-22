@@ -3,87 +3,87 @@
     "accuracy": 1.0,
     "by_kind": {
       "altered_quote": {
-        "cases": 17,
-        "correct": 17
+        "cases": 20,
+        "correct": 20
       },
       "altered_value": {
-        "cases": 17,
-        "correct": 17
+        "cases": 20,
+        "correct": 20
       },
       "excluded_term": {
-        "cases": 34,
-        "correct": 34
+        "cases": 40,
+        "correct": 40
       },
       "inflated_value": {
-        "cases": 17,
-        "correct": 17
+        "cases": 20,
+        "correct": 20
       },
       "missing_evidence_file": {
-        "cases": 17,
-        "correct": 17
+        "cases": 20,
+        "correct": 20
       },
       "quote_without_number": {
-        "cases": 6,
-        "correct": 6
+        "cases": 8,
+        "correct": 8
       },
       "real": {
-        "cases": 17,
-        "correct": 17
+        "cases": 20,
+        "correct": 20
       },
       "sign_flip": {
         "cases": 1,
         "correct": 1
       },
       "wrong_unit_percent": {
-        "cases": 13,
-        "correct": 13
+        "cases": 16,
+        "correct": 16
       }
     },
-    "cases": 139,
+    "cases": 165,
     "confusion": {
       "fn": 0,
       "fp": 0,
-      "tn": 17,
-      "tp": 122
+      "tn": 20,
+      "tp": 145
     },
     "excluded_term_rejection_rate": 1.0,
-    "fabricated_cases": 122,
+    "fabricated_cases": 145,
     "failures": [],
     "positive_class": "fabricated_or_invalid_claim",
     "precision": 1.0,
-    "real_cases": 17,
+    "real_cases": 20,
     "recall": 1.0
   },
   "latency_and_reproducibility": {
     "claim_benchmark_verification": {
-      "max_ms": 68.27,
-      "median_ms": 65.047,
-      "min_ms": 64.442
+      "max_ms": 82.046,
+      "median_ms": 79.022,
+      "min_ms": 77.773
     },
     "environment": {
       "platform": "Linux",
       "python": "3.12.16"
     },
-    "output_sha256": "70a5089148e92b8ae932ca74ba16bca46b372b811363c3bbba45b1578cffc28f",
+    "output_sha256": "9faa80a3639e677bee48b997765ec234f60e19d774c428a2fc0b6790f1f14774",
     "rank_all_jobs": {
-      "max_ms": 3.708,
-      "median_ms": 3.583,
-      "min_ms": 3.559
+      "max_ms": 3.924,
+      "median_ms": 3.811,
+      "min_ms": 3.784
     },
     "reproducible": true,
     "runs": 5,
     "seed_registry_including_claim_verification": {
-      "max_ms": 37.74,
-      "median_ms": 34.679,
-      "min_ms": 32.778
+      "max_ms": 37.83,
+      "median_ms": 36.584,
+      "min_ms": 35.864
     }
   },
   "matching": {
     "jobs": 12,
     "label_source": "evals/jd_relevance_labels.json",
     "model": {
-      "precision_at_3": 0.6945,
-      "recall_at_3": 0.9444,
+      "precision_at_3": 0.6667,
+      "recall_at_3": 0.9167,
       "top1_accuracy": 0.8333
     },
     "naive_static_baseline": {
@@ -91,6 +91,7 @@
         "starpulse-qnx",
         "305hackshells-empowher",
         "beacon-new-york-city-plus",
+        "blast-radius",
         "gemma-pii-shield",
         "nfl-big-data-bowl-2027",
         "udacity-pytorch-cifar10-classifier"
@@ -239,7 +240,7 @@
         "model_top3": [
           "starpulse-qnx",
           "gemma-pii-shield",
-          "udacity-pytorch-cifar10-classifier"
+          "blast-radius"
         ],
         "naive_precision_at_3": 0.3333,
         "naive_recall_at_3": 0.5,
@@ -385,13 +386,13 @@
           "gemma-pii-shield",
           "udacity-pytorch-cifar10-classifier"
         ],
-        "model_precision_at_3": 0.6667,
-        "model_recall_at_3": 0.6667,
+        "model_precision_at_3": 0.3333,
+        "model_recall_at_3": 0.3333,
         "model_top1_relevant": true,
         "model_top3": [
           "305hackshells-empowher",
           "beacon-new-york-city-plus",
-          "gemma-pii-shield"
+          "blast-radius"
         ],
         "naive_precision_at_3": 0.3333,
         "naive_recall_at_3": 0.3333,
@@ -408,6 +409,7 @@
   "registry_projects": [
     "305hackshells-empowher",
     "beacon-new-york-city-plus",
+    "blast-radius",
     "gemma-pii-shield",
     "nfl-big-data-bowl-2027",
     "starpulse-qnx",

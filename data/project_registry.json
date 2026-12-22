@@ -1,5 +1,5 @@
 {
-  "count": 6,
+  "count": 7,
   "projects": [
     {
       "category": "Personal",
@@ -122,6 +122,72 @@
       ],
       "updated_at": "2026-12-19T20:10:54-05:00",
       "video_url": null
+    },
+    {
+      "category": "Personal",
+      "ci_passing": true,
+      "domains": [
+        "devtools",
+        "ai-agents",
+        "backend",
+        "enterprise"
+      ],
+      "live_url": null,
+      "local_path": "blast-radius",
+      "metrics": [
+        {
+          "evidence_file": "README.md",
+          "evidence_quote": "cd apps/jira-rovo && npm test      # 63 tests: goals, reviewers, PR lookup, 6 Rovo actions, risk policy, Command Center, issue panel, release readiness, hardening",
+          "name": "Context app (jira-rovo) unit tests",
+          "unit": "tests",
+          "value": 63,
+          "verified": true
+        },
+        {
+          "evidence_file": "README.md",
+          "evidence_quote": "cd apps/bitbucket-pr && npm test   # 30 tests: PR risk scoring, risk breakdown, copyable review brief, CODEOWNERS, Jira key filtering, reviewers, connection code, settings",
+          "name": "PR app (bitbucket-pr) unit tests",
+          "unit": "tests",
+          "value": 30,
+          "verified": true
+        },
+        {
+          "evidence_file": "README.md",
+          "evidence_quote": "6 Rovo actions, risk policy, Command Center, issue panel, release readiness, hardening",
+          "name": "Rovo agent actions",
+          "unit": "actions",
+          "value": 6,
+          "verified": true
+        }
+      ],
+      "name": "Blast Radius",
+      "problem": "A pull request diff shows what changed, not what it touches across blockers, past incidents, engineering decisions, reviewers, and company goals.",
+      "project_id": "blast-radius",
+      "repo_url": "https://github.com/whatsgooglyKP/blast-radius",
+      "skills": [
+        "JavaScript",
+        "Node.js",
+        "AI Agents",
+        "Developer Tools",
+        "REST APIs",
+        "Atlassian Forge",
+        "CI/CD",
+        "Unit Testing"
+      ],
+      "solution": "Built two Atlassian Forge apps (a Bitbucket PR risk panel and informational merge check plus a Jira/Confluence Context app with Command Center, issue panel, weekly Confluence risk digest, and a 6-action Rovo agent) connected via shared-secret webtriggers.",
+      "style_checked": false,
+      "tech_stack": [
+        "JavaScript",
+        "Node.js",
+        "Atlassian Forge",
+        "UI Kit",
+        "Rovo Agent",
+        "Bitbucket REST API",
+        "Confluence REST API",
+        "GitHub Actions"
+      ],
+      "updated_at": "2026-12-22T08:20:33-05:00",
+      "video_url": "https://www.youtube.com/watch?v=ALS4nHTkDzg"
     },
     {
       "category": "Personal",
