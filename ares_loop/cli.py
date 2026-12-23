@@ -9,6 +9,13 @@ from pathlib import Path
 
 from .eval_harness import run_eval
 from .pages_builder import build_pages
+from .qa_store import (
+    VerifiedQAStore,
+    apply_user_answers,
+    evaluate_batch,
+    render_questionnaire_html,
+    render_questionnaire_markdown,
+)
 from .registry import ProjectRegistry
 from .schema import ProjectCard
 from .seed import DEFAULT_CLONES, PACKAGE_ROOT, seed_registry
@@ -91,6 +98,66 @@ def cmd_pages(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_qa_check(args: argparse.Namespace) -> int:
+    store = VerifiedQAStore.load(Path(args.store))
+    apps = json.loads(Path(args.batch).read_text(encoding="utf-8"))
+    result = evaluate_batch(store, apps)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "qa_evaluation.json").write_text(
+        json.dumps(result.to_dict(), indent=2) + "\n", encoding="utf-8"
+    )
+    (out_dir / "end_of_batch_questions.md").write_text(
+        render_questionnaire_markdown(result.questionnaire), encoding="utf-8"
+    )
+    (out_dir / "end_of_batch_questions.html").write_text(
+        render_questionnaire_html(result.questionnaire), encoding="utf-8"
+    )
+    (out_dir / "scout_exclusions.json").write_text(
+        json.dumps(result.scout_exclusions, indent=2) + "\n", encoding="utf-8"
+    )
+    c = result.counts
+    print(
+        f"qa-check: Ready_To_Submit={c['Ready_To_Submit']} "
+        f"Paused_Needs_Input={c['Paused_Needs_Input']} "
+        f"Skipped_Not_Qualified={c['Skipped_Not_Qualified']} "
+        f"unique_questions={len(result.questionnaire)}"
+    )
+    return 0
+
+
+def cmd_qa_answer(args: argparse.Namespace) -> int:
+    store_path = Path(args.store)
+    store = VerifiedQAStore.load(store_path)
+    apps = json.loads(Path(args.batch).read_text(encoding="utf-8"))
+    answers = json.loads(Path(args.answers).read_text(encoding="utf-8"))
+    result = apply_user_answers(store, apps, answers)
+    store.save(store_path)
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "qa_evaluation.json").write_text(
+        json.dumps(result.to_dict(), indent=2) + "\n", encoding="utf-8"
+    )
+    (out_dir / "end_of_batch_questions.md").write_text(
+        render_questionnaire_markdown(result.questionnaire), encoding="utf-8"
+    )
+    (out_dir / "end_of_batch_questions.html").write_text(
+        render_questionnaire_html(result.questionnaire), encoding="utf-8"
+    )
+    (out_dir / "scout_exclusions.json").write_text(
+        json.dumps(result.scout_exclusions, indent=2) + "\n", encoding="utf-8"
+    )
+    c = result.counts
+    print(
+        f"qa-answer: Ready_To_Submit={c['Ready_To_Submit']} "
+        f"Paused_Needs_Input={c['Paused_Needs_Input']} "
+        f"Skipped_Not_Qualified={c['Skipped_Not_Qualified']} "
+        f"remaining_questions={len(result.questionnaire)}"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ares-loop", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -126,6 +193,19 @@ def build_parser() -> argparse.ArgumentParser:
     pg.add_argument("--eval-json", default=str(PACKAGE_ROOT / "evals" / "eval_report.json"))
     pg.add_argument("--out", default=str(PACKAGE_ROOT / "site"))
     pg.set_defaults(func=cmd_pages)
+
+    qc = sub.add_parser("qa-check", help="evaluate batch application questions against the verified Q&A store")
+    qc.add_argument("--store", default=str(DATA / "verified_qa.json"))
+    qc.add_argument("--batch", required=True, help="JSON file of batch applications with required questions")
+    qc.add_argument("--out", default=str(OUT / "qa"))
+    qc.set_defaults(func=cmd_qa_check)
+
+    qa = sub.add_parser("qa-answer", help="persist user answers, reclassify paused roles, and emit scout exclusions")
+    qa.add_argument("--store", default=str(DATA / "verified_qa.json"))
+    qa.add_argument("--batch", required=True, help="JSON file of batch applications with required questions")
+    qa.add_argument("--answers", required=True, help="JSON file of user-confirmed answers")
+    qa.add_argument("--out", default=str(OUT / "qa"))
+    qa.set_defaults(func=cmd_qa_answer)
     return p
 
 

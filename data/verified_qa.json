@@ -1,0 +1,151 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-23T18:15:00Z",
+  "entries": [
+    {
+      "question_key": "active_security_clearance",
+      "canonical_question": "Do you hold an active or prior U.S. security clearance?",
+      "category": "clearance",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "No",
+      "patterns": [
+        "(?:active|current|prior|existing).{0,30}security\\s+clearance",
+        "do\\s+you\\s+(?:currently\\s+)?(?:hold|possess|have).{0,25}clearance",
+        "\\bts/sci\\b|\\btop\\s+secret\\b|polygraph"
+      ],
+      "skip_when_question_requires": true,
+      "skip_reason": "Requires active or prior security clearance",
+      "verified_at": "2026-12-22T00:00:00Z",
+      "source": "user_confirmed"
+    },
+    {
+      "question_key": "compensation_rule",
+      "canonical_question": "What are your salary or compensation expectations?",
+      "category": "compensation",
+      "field_type": "text",
+      "options": [],
+      "answer": "Midpoint (mean) of posted JD pay range",
+      "patterns": [
+        "(?:desired|expected)\\s+(?:salary|compensation|pay)",
+        "salary\\s+expectations?"
+      ],
+      "skip_when_question_requires": false,
+      "skip_reason": "",
+      "verified_at": "2026-12-22T00:00:00Z",
+      "source": "user_confirmed"
+    },
+    {
+      "question_key": "immediate_start",
+      "canonical_question": "Are you available to start immediately?",
+      "category": "hours_availability",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "Yes",
+      "patterns": [
+        "available\\s+to\\s+start\\s+immediately",
+        "immediate\\s+start"
+      ],
+      "skip_when_question_requires": false,
+      "skip_reason": "",
+      "verified_at": "2026-12-22T00:00:00Z",
+      "source": "user_confirmed"
+    },
+    {
+      "question_key": "open_to_onsite_hybrid",
+      "canonical_question": "Are you willing to work onsite or hybrid?",
+      "category": "relocation",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "Yes",
+      "patterns": [
+        "willing\\s+to\\s+(?:work|commute).{0,25}(?:onsite|on[- ]site|hybrid|in[- ]office)",
+        "comfortable\\s+working\\s+(?:onsite|on[- ]site|hybrid)"
+      ],
+      "skip_when_question_requires": false,
+      "skip_reason": "",
+      "verified_at": "2026-12-23T06:01:00Z",
+      "source": "user_confirmed"
+    },
+    {
+      "question_key": "open_to_relocation",
+      "canonical_question": "Are you willing to relocate within the United States?",
+      "category": "relocation",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "Yes",
+      "patterns": [
+        "(?:willing|open)\\s+to\\s+relocat"
+      ],
+      "skip_when_question_requires": false,
+      "skip_reason": "",
+      "verified_at": "2026-12-22T00:00:00Z",
+      "source": "user_confirmed"
+    },
+    {
+      "question_key": "references_required",
+      "canonical_question": "Please provide professional references.",
+      "category": "references",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "No",
+      "patterns": [
+        "provide.{0,25}references?",
+        "professional\\s+references?",
+        "list\\s+(?:your\\s+)?references?"
+      ],
+      "skip_when_question_requires": true,
+      "skip_reason": "Application requires references (candidate skips reference-required applications)",
+      "verified_at": "2026-12-23T17:18:00Z",
+      "source": "user_confirmed"
+    },
+    {
+      "question_key": "sat_act_score",
+      "canonical_question": "What was your SAT or ACT score?",
+      "category": "education",
+      "field_type": "text",
+      "options": [],
+      "answer": "N/A",
+      "patterns": [
+        "\\bsat\\b.{0,15}score",
+        "\\bact\\b.{0,15}score"
+      ],
+      "skip_when_question_requires": false,
+      "skip_reason": "",
+      "verified_at": "2026-12-22T00:00:00Z",
+      "source": "user_confirmed"
+    },
+    {
+      "question_key": "sponsorship_required",
+      "canonical_question": "Will you now or in the future require sponsorship for employment visa status?",
+      "category": "work_authorization",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "No",
+      "patterns": [
+        "require.{0,25}sponsorship",
+        "visa\\s+sponsorship"
+      ],
+      "skip_when_question_requires": false,
+      "skip_reason": "",
+      "verified_at": "2026-12-22T00:00:00Z",
+      "source": "user_confirmed"
+    },
+    {
+      "question_key": "us_work_authorization",
+      "canonical_question": "Are you legally authorized to work in the United States?",
+      "category": "work_authorization",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "Yes",
+      "patterns": [
+        "authorized\\s+to\\s+work\\s+in\\s+the\\s+(?:united\\s+states|u\\.?s\\.?)",
+        "legally\\s+eligible\\s+to\\s+work\\s+in\\s+the\\s+(?:united\\s+states|u\\.?s\\.?)"
+      ],
+      "skip_when_question_requires": false,
+      "skip_reason": "",
+      "verified_at": "2026-12-22T00:00:00Z",
+      "source": "user_confirmed"
+    }
+  ]
+}

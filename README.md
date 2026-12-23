@@ -19,6 +19,7 @@ build next.
 - **Workflow 2 - Career Engine + Gap Detector** (`ares_loop/workflow2_career.py`): ranks registry
   projects per job, writes tailored resume selections and interview-prep briefs, and emits a
   `NextHackathonSpec` back to Workflow 1.
+- **Ask-Once Verified Q&A Store** (`ares_loop/qa_store.py`, `data/verified_qa.json`): evaluates required application questions against verified facts only, pauses unknown roles as `Paused_Needs_Input` without blocking the batch, consolidates deduplicated end-of-batch questions (with `Yes` / `No` dropdowns for yes/no questions), persists answers once, auto-reclassifies paused roles to `Ready_To_Submit` or `Skipped_Not_Qualified`, and emits scout exclusion signals.
 - **Evaluation harness** (`ares_loop/eval_harness.py`): claim-verifier precision/recall, project-to-JD
   matching vs a naive static ordering, latency, and reproducibility.
 
@@ -53,6 +54,8 @@ python -m ares_loop.cli seed
 python -m ares_loop.cli ship --repo "$ARES_CLONES_DIR/starpulse-qnx"
 python -m ares_loop.cli career --jobs data/target_jobs.json
 python -m ares_loop.cli eval
+python -m ares_loop.cli qa-check --batch path/to/batch_questions.json
+python -m ares_loop.cli qa-answer --batch path/to/batch_questions.json --answers path/to/answers.json
 python -m pytest -q
 ~~~
 
