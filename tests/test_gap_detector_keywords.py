@@ -109,7 +109,7 @@ def test_gap_type_validation():
 
 
 @needs_clones
-def test_sql_is_labeled_unrepresented_not_missing(tmp_path):
+def test_sql_is_verified_via_input_resume_and_not_a_gap(tmp_path):
     from ares_loop.seed import seed_registry
 
     db = tmp_path / "r.db"
@@ -120,12 +120,10 @@ def test_sql_is_labeled_unrepresented_not_missing(tmp_path):
     spec = detect_gaps(load_jobs(PACKAGE_ROOT / "data" / "target_jobs.json"), cards)
     by_skill = {g.skill: g for g in spec.gaps}
     assert "Research" not in by_skill
-    assert by_skill["SQL"].gap_type == "unrepresented_in_verified_repos"
-    assert by_skill["SQL"].in_candidate_profile is True
+    # SQL is verified by the input_resume (Orlando Health role), so it is not a gap at all.
+    assert "SQL" not in by_skill
     assert "SQL" not in spec.missing_skills
-    net_new = [g for g in spec.gaps if g.gap_type == "net_new_skill_gap"]
-    assert spec.gaps[: len(net_new)] == net_new  # net-new gaps listed first
-    assert all(not g.in_candidate_profile for g in net_new)
+    assert all(g.gap_type == "net_new_skill_gap" for g in spec.gaps)
     md = spec_markdown(spec)
-    assert "unrepresented in verified repos (in confirmed profile)" in md
+    assert "| SQL |" not in md
     assert Path(PACKAGE_ROOT / "data" / "target_jobs.json").exists()

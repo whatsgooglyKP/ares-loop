@@ -88,8 +88,10 @@ def _build_payload(
             "recommended_repos": spec.get("recommended_google_or_xai_repos", []),
             "gaps": spec.get("gaps", []),
         },
+        "candidate_evidence": career.get("candidate_evidence", {}),
         "eval": {
             "claim_verifier": ev.get("claim_verifier", {}),
+            "skill_evidence_and_gaps": ev.get("skill_evidence_and_gaps", {}),
             "matching": ev.get("matching", {}),
             "latency": _normalize_latency(ev.get("latency_and_reproducibility") or {}),
         },

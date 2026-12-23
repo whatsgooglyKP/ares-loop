@@ -129,6 +129,27 @@ MIT
   backend teams"; `Low-level / performance` ignores generic "low-latency" and marketing "high-performance";
   `Testing` ignores A/B tests and hypothesis testing; `Real-time systems` ignores "real-time metrics"
   dashboards; `Mobile development` ignores Google's generic "UI design and mobile" area list.
-- Each gap carries a `gap_type`: `net_new_skill_gap` (not shown by verified repos or Kevin's confirmed
-  profile) or `unrepresented_in_verified_repos` (already in his confirmed profile, e.g. SQL with 2.5 yrs,
-  but not demonstrated by a verified repo). Net-new gaps are listed first and drive the suggested build.
+- Each gap carries a `gap_type`. Since 2026-12-23 the Gap Detector checks all four verified
+  evidence tiers, so every remaining gap is a `net_new_skill_gap`. Net-new gaps are listed first and drive
+  the suggested build.
+
+## Verified skill evidence (updated 2026-12-23)
+
+Skill verification no longer looks only at the 7 featured repos plus a hardcoded profile list.
+`ares_loop/evidence.py` loads `data/candidate_evidence.json` and combines four verified tiers:
+
+| Tier | What counts |
+|---|---|
+| `featured_repo` | Curated cards in `data/project_registry.json` |
+| `github_repo` | Other non-forked public repos owned by whatsgooglyKP with real code signals (forks, UdaPlay, ple-harness, EasyApplier/ApplyAgent excluded) |
+| `input_resume` | The candidate's input base resume: first-class source of truth for work-experience roles and core skills. Orlando Health (Data Analyst): SQL, Databricks, Azure, Power BI, PostgreSQL, Tableau, Excel, Data analysis, Data pipelines, Data visualization, Statistics. Amazon (Logistics Associate): Tableau, Lean Six Sigma, Root Cause Analysis, Problem Solving |
+| `verified_credential` | Graded Udacity Skills Profile STRONG signals and verified transcripts (Rollins College B.A. Economics, Seminole State College Computer Programming certificate) |
+
+- A skill verified by any tier is **not** a gap. SQL is verified through the `input_resume` Orlando Health
+  role even though no featured repo is a SQL repo, so it is no longer listed as a gap.
+- Tailored resume selections include a **Verified Skills** section with core `input_resume` skills (SQL first)
+  plus verified skills the posting asks for. Skill names stay clean and canonical (`SQL`, `Databricks`,
+  `Power BI`); the employer or repo appears only in provenance metadata (`source_name`).
+- Bare self-claimed profile tags, such as LinkedIn skill tags (`linkedin_skill`) without `backing_evidence`
+  from a project, input_resume deliverable, or graded credential, are rejected and never verify a skill.
+- BigQuery, Kubernetes / Docker, MongoDB, and EDI are never treated as verified.

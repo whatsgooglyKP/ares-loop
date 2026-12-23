@@ -12,6 +12,12 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .evidence import (
+    CandidateEvidence,
+    evidence_summary,
+    load_candidate_evidence,
+    verified_skill_provenance,
+)
 from .exclusions import assert_clean, dumps, redact_excluded_lines
 from .schema import (
     ApprovalGate,
@@ -41,26 +47,27 @@ PREFERRED_WEIGHT = 1.0
 DOMAIN_BONUS = 1.5
 CPP_LEAD_BONUS = 0.5
 
-# Candidate skills Kevin verified (candidate-profile.json, Dec 19, 2026), canonicalized.
-CANDIDATE_PROFILE_SKILLS = {
-    "Python",
+# Verified candidate skills now come from data/candidate_evidence.json plus the featured
+# project registry, across four tiers: featured_repo, github_repo, input_resume (the
+# candidate's input base resume: work-experience roles and core skills), and
+# verified_credential. Bare LinkedIn skill tags without backing evidence are rejected.
+# The old hardcoded CANDIDATE_PROFILE_SKILLS set (which wrongly listed BigQuery) is gone.
+
+# Core verified input_resume skills listed on every tailored resume selection.
+CORE_RESUME_SKILLS: tuple[str, ...] = (
     "SQL",
+    "Python",
+    "Databricks",
+    "Power BI",
+    "Azure",
+    "PostgreSQL",
+    "Tableau",
+    "Excel",
     "Statistics",
-    "Data visualization",
-    "Cloud",
-    "BigQuery",
-    "Kotlin",
-    "Android",
-    "TypeScript",
-    "React",
-    "Node.js",
-    "LLMs",
-    "AI agents",
-    "C++",
-    "Data pipelines",
-    "Computer vision",
     "Data analysis",
-}
+    "Data pipelines",
+    "Data visualization",
+)
 
 # Skill -> open-source Google / xAI repos that could anchor the next build.
 REPO_HINTS: dict[str, list[str]] = {
@@ -211,7 +218,41 @@ def _metric_text(card: ProjectCard) -> list[str]:
     ]
 
 
-def render_resume_markdown(job: JobPosting, selection: list[dict], cards: list[ProjectCard]) -> str:
+def select_resume_skills(
+    job: JobPosting, cards: list[ProjectCard], evidence: CandidateEvidence | None = None
+) -> list[dict]:
+    """Verified skills for a tailored resume: core input_resume skills + verified JD skills.
+
+    Skill names are canonical and clean (e.g. "SQL"); provenance (tier + source_name,
+    e.g. input_resume / Orlando Health) is attached separately.
+    """
+    prov = verified_skill_provenance(cards, evidence)
+    jd_skills = [canonical(x) for x in job.required_skills + job.preferred_skills]
+    ordered: list[str] = []
+    for skill in list(CORE_RESUME_SKILLS) + jd_skills:
+        if skill in prov and skill not in ordered:
+            ordered.append(skill)
+    out = []
+    for skill in ordered:
+        entries = prov[skill]
+        out.append(
+            {
+                "skill": skill,
+                "core": skill in CORE_RESUME_SKILLS,
+                "matches_posting": skill in jd_skills,
+                "tiers": sorted({e["tier"] for e in entries}),
+                "provenance": entries,
+            }
+        )
+    return out
+
+
+def render_resume_markdown(
+    job: JobPosting,
+    selection: list[dict],
+    cards: list[ProjectCard],
+    resume_skills: list[dict] | None = None,
+) -> str:
     by_id = {c.project_id: c for c in cards}
     pages = 1 if job.role_type == "internship" else 2
     profiles = " | ".join(f"{n}: {u}" for n, u in HEADER["profiles_in_order"])
@@ -222,8 +263,10 @@ def render_resume_markdown(job: JobPosting, selection: list[dict], cards: list[P
         f"*Tailored selection for {job.company} - {job.title} ({job.role_type.replace('_', '-')}); "
         f"target length {pages} page{'s' if pages > 1 else ''}. DRAFT - not submitted.*",
         "",
-        "## Selected Projects",
     ]
+    if resume_skills:
+        lines += ["## Verified Skills", ", ".join(x["skill"] for x in resume_skills), ""]
+    lines.append("## Selected Projects")
     for s in selection:
         c = by_id[s["project_id"]]
         links = [f"[GitHub]({c.repo_url})"]
@@ -278,15 +321,26 @@ def render_prep_brief(job: JobPosting, selection: list[dict], cards: list[Projec
     return text
 
 
-def detect_gaps(jobs: list[JobPosting], cards: list[ProjectCard], top_n: int = 6) -> NextHackathonSpec:
-    registry_skills: set[str] = set()
-    for c in cards:
-        registry_skills |= project_skill_set(c)
+def verified_candidate_skills(cards: list[ProjectCard], evidence: CandidateEvidence | None = None) -> set[str]:
+    """Skills verified by ANY tier: featured_repo, github_repo, input_resume, verified_credential."""
+    return set(verified_skill_provenance(cards, evidence))
+
+
+def detect_gaps(
+    jobs: list[JobPosting],
+    cards: list[ProjectCard],
+    top_n: int = 6,
+    evidence: CandidateEvidence | None = None,
+) -> NextHackathonSpec:
+    evidence = evidence or load_candidate_evidence()
+    verified = verified_candidate_skills(cards, evidence)
     counter: dict[str, dict] = {}
     for job in jobs:
         for s in job.required_skills:
             cs = canonical(s)
-            if cs in registry_skills:
+            if cs in verified:
+                # Verified by a featured repo, another non-forked repo, the input_resume
+                # (e.g. SQL from the Orlando Health role), or a graded credential: not a gap.
                 continue
             entry = counter.setdefault(cs, {"jobs": [], "companies": set()})
             entry["jobs"].append(job.job_id)
@@ -297,14 +351,14 @@ def detect_gaps(jobs: list[JobPosting], cards: list[ProjectCard], top_n: int = 6
             frequency=len(v["jobs"]),
             job_ids=sorted(v["jobs"]),
             companies=sorted(v["companies"]),
-            in_candidate_profile=skill in CANDIDATE_PROFILE_SKILLS,
-            gap_type=("unrepresented_in_verified_repos" if skill in CANDIDATE_PROFILE_SKILLS else "net_new_skill_gap"),
+            in_candidate_profile=False,
+            gap_type="net_new_skill_gap",
         )
         for skill, v in counter.items()
     ]
-    gaps.sort(key=lambda g: (g.gap_type != "net_new_skill_gap", -g.frequency, g.skill))
-    # Top net-new gaps drive the next build; skills Kevin already has in his confirmed
-    # profile are appended afterwards, labeled, so they are visible but not "missing".
+    gaps.sort(key=lambda g: (-g.frequency, g.skill))
+    # Every remaining gap is net-new: no featured repo, other non-forked repo, input_resume
+    # role, or graded credential verifies it.
     net_new = [g for g in gaps if g.gap_type == "net_new_skill_gap"]
     unrepresented = [g for g in gaps if g.gap_type == "unrepresented_in_verified_repos"]
     top = net_new[:top_n] + unrepresented
@@ -337,11 +391,12 @@ def detect_gaps(jobs: list[JobPosting], cards: list[ProjectCard], top_n: int = 6
         recommended_google_or_xai_repos=hints,
         gaps=top,
         rationale=(
-            "Skills required by target postings that no verified project in the registry demonstrates, "
-            "ranked with net-new skill gaps first, then by number of postings. gap_type "
-            "'unrepresented_in_verified_repos' means Kevin already has the skill in his verified "
-            "candidate profile (work experience) but no verified repo demonstrates it yet; "
-            "'net_new_skill_gap' means neither the verified repos nor his confirmed profile show it."
+            "Skills required by target postings that none of Kevin's verified evidence tiers demonstrate "
+            "(featured_repo, github_repo = other non-forked public repos, input_resume = his input base "
+            "resume with work-experience roles such as Orlando Health and Amazon, verified_credential = "
+            "graded Udacity STRONG signals and transcripts), ranked by number of postings. Skills verified "
+            "outside the featured repos (e.g. SQL via the input_resume Orlando Health role) are not gaps. "
+            "Bare LinkedIn skill tags without backing evidence never verify a skill."
         ),
     )
 
@@ -377,6 +432,7 @@ def spec_markdown(spec: NextHackathonSpec) -> str:
 
 def run_career(jobs_path: Path, cards: list[ProjectCard], out_dir: Path) -> dict:
     jobs = load_jobs(jobs_path)
+    evidence = load_candidate_evidence()
     out = Path(out_dir)
     (out / "resumes").mkdir(parents=True, exist_ok=True)
     (out / "prep").mkdir(parents=True, exist_ok=True)
@@ -386,7 +442,8 @@ def run_career(jobs_path: Path, cards: list[ProjectCard], out_dir: Path) -> dict
         ranked = rank_projects(job, cards)
         selection = select_projects(job, cards, ranked)
         resume_path = out / "resumes" / f"{job.job_id}.md"
-        resume_path.write_text(render_resume_markdown(job, selection, cards), encoding="utf-8")
+        resume_skills = select_resume_skills(job, cards, evidence)
+        resume_path.write_text(render_resume_markdown(job, selection, cards, resume_skills), encoding="utf-8")
         prep_path = out / "prep" / f"{job.job_id}.md"
         prep_path.write_text(render_prep_brief(job, selection, cards), encoding="utf-8")
         gate = ApprovalGate(
@@ -407,19 +464,21 @@ def run_career(jobs_path: Path, cards: list[ProjectCard], out_dir: Path) -> dict
                 "preferred_skills": job.preferred_skills,
                 "ranking": [r.to_dict() for r in ranked],
                 "selected_projects": selection,
+                "resume_skills": resume_skills,
                 "resume_selection_md": str(resume_path),
                 "prep_brief_md": str(prep_path),
                 "gate": gate.to_dict(),
             }
         )
     assert_gates_block(gates, ("submit_application",))
-    spec = detect_gaps(jobs, cards)
+    spec = detect_gaps(jobs, cards, evidence=evidence)
     (out / "next_hackathon_spec.json").write_text(dumps(spec.to_dict()), encoding="utf-8")
     (out / "next_hackathon_spec.md").write_text(spec_markdown(spec), encoding="utf-8")
     summary = {
         "workflow_state": "APPROVAL_REQUIRED",
         "jobs": results,
         "next_hackathon_spec": spec.to_dict(),
+        "candidate_evidence": evidence_summary(cards, evidence),
     }
     (out / "career_result.json").write_text(dumps(summary), encoding="utf-8")
     return summary

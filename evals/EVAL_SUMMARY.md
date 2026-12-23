@@ -42,9 +42,22 @@ All numbers below are measured by the eval command.
 | Zoox - Data Scientist Intern [Summer 2027] | beacon-new-york-city-plus, gemma-pii-shield, nfl-big-data-bowl-2027 | beacon-new-york-city-plus, gemma-pii-shield, nfl-big-data-bowl-2027 | 1.0 | 0.3333 |
 | Neuralink - Machine Learning Engineer Intern | 305hackshells-empowher, gemma-pii-shield, udacity-pytorch-cifar10-classifier | 305hackshells-empowher, beacon-new-york-city-plus, blast-radius | 0.3333 | 0.3333 |
 
-## (c) Latency and reproducibility
+## (c) Verified skill evidence and Gap Detector
+- Verified tiers: `featured_repo`, `github_repo`, `input_resume`, `verified_credential`
+- Verified skills across all tiers: 69
+- SQL provenance: github_repo, input_resume (BEACON-FAAB.v1, Orlando Health, ares-loop, date-safety-vibe-checker, risk-managed-etf-agent)
+- Remaining gap skills: C, Distributed systems, Experimentation / A-B testing, Go, Java, ML / AI research
+- Rejected bare profile claims: 1
+- sql_verified: True
+- sql_verified_via_input_resume: True
+- sql_not_flagged_as_gap: True
+- bigquery_not_verified: True
+- bare_profile_claims_rejected: True
+- All skill-evidence checks passed: True
+
+## (d) Latency and reproducibility
 - Runs: 5
-- Seed registry + claim verification: median 36.584 ms
-- Rank all jobs: median 3.811 ms
-- Verify claim benchmark: median 79.022 ms
+- Seed registry + claim verification: median 32.762 ms
+- Rank all jobs: median 3.815 ms
+- Verify claim benchmark: median 77.084 ms
 - Deterministic across runs: True (sha256 9faa80a3639e677b...)

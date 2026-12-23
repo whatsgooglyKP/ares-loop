@@ -1145,6 +1145,18 @@
               <table id="gaps-table"></table>
             </div>
           </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2 class="card-title">Verified Skill Evidence</h2>
+                <p class="card-sub">Four verified tiers: <code>featured_repo</code>, <code>github_repo</code> (other non-forked public repos), <code>input_resume</code> (input base resume: work-experience roles and core skills), and <code>verified_credential</code> (graded Udacity STRONG signals and transcripts). Bare LinkedIn skill tags without backing evidence are rejected.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table id="evidence-table"></table>
+            </div>
+          </div>
         </section>
       </main>
     </div>
@@ -1538,6 +1550,21 @@
         <tr><td>Deterministic across 5 runs</td><td><span class="pill success">${lt.reproducible ? "Yes · Identical Output" : "No"}</span></td></tr>
       </tbody>
     `;
+
+    // Verified Skill Evidence (all four tiers)
+    const evSkills = ((DATA.candidate_evidence || {}).verified_skills) || {};
+    const evRows = Object.keys(evSkills).sort().map((k) => `
+          <tr>
+            <td><strong>${esc(k)}</strong></td>
+            <td>${(evSkills[k].tiers || []).map((t) => `<span class="tag accent">${esc(t)}</span>`).join(" ")}</td>
+            <td style="font-size:0.82rem;color:var(--text-secondary)">${esc((evSkills[k].sources || []).join(", "))}</td>
+          </tr>`).join("");
+    const evTable = document.getElementById("evidence-table");
+    if (evTable) {
+      evTable.innerHTML = `<thead><tr><th>Skill</th><th>Verified tiers</th><th>Evidence sources</th></tr></thead><tbody>${
+        evRows || '<tr><td colspan="3">No evidence loaded.</td></tr>'
+      }</tbody>`;
+    }
 
     // Gap Detector Spec & Table
     document.getElementById("next-spec").innerHTML = `

@@ -56,9 +56,9 @@
   },
   "latency_and_reproducibility": {
     "claim_benchmark_verification": {
-      "max_ms": 82.046,
-      "median_ms": 79.022,
-      "min_ms": 77.773
+      "max_ms": 82.407,
+      "median_ms": 77.084,
+      "min_ms": 75.285
     },
     "environment": {
       "platform": "Linux",
@@ -66,16 +66,16 @@
     },
     "output_sha256": "9faa80a3639e677bee48b997765ec234f60e19d774c428a2fc0b6790f1f14774",
     "rank_all_jobs": {
-      "max_ms": 3.924,
-      "median_ms": 3.811,
-      "min_ms": 3.784
+      "max_ms": 3.864,
+      "median_ms": 3.815,
+      "min_ms": 3.796
     },
     "reproducible": true,
     "runs": 5,
     "seed_registry_including_claim_verification": {
-      "max_ms": 37.83,
-      "median_ms": 36.584,
-      "min_ms": 35.864
+      "max_ms": 35.532,
+      "median_ms": 32.762,
+      "min_ms": 32.331
     }
   },
   "matching": {
@@ -415,5 +415,86 @@
     "starpulse-qnx",
     "udacity-pytorch-cifar10-classifier"
   ],
-  "schema": "ares-loop.eval_report.v1"
+  "schema": "ares-loop.eval_report.v1",
+  "skill_evidence_and_gaps": {
+    "checks": {
+      "bare_profile_claims_rejected": true,
+      "bigquery_not_verified": true,
+      "sql_not_flagged_as_gap": true,
+      "sql_verified": true,
+      "sql_verified_via_input_resume": true
+    },
+    "gap_skills": [
+      "C",
+      "Distributed systems",
+      "Experimentation / A-B testing",
+      "Go",
+      "Java",
+      "ML / AI research"
+    ],
+    "passed": true,
+    "rejected_claims": [
+      {
+        "id": "rejected-linkedin-example",
+        "reason": "'linkedin_skill' is a bare self-claimed profile tag without backing_evidence from a project, input_resume deliverable, or graded credential",
+        "source_type": "linkedin_skill"
+      }
+    ],
+    "sources_by_tier": {
+      "featured_repo": [
+        "305 HackShells EmpowHER - Miami-Dade Single Mother Financial Stability Agent",
+        "BEACON+ NYC",
+        "Blast Radius",
+        "Gemma PII Shield",
+        "NFL Big Data Bowl 2027 - Combine Testing",
+        "PyTorch CIFAR-10 Image Classifier",
+        "StarPulse QNX"
+      ],
+      "github_repo": [
+        "BEACON-FAAB.v1",
+        "BEACON-FAAB.v3",
+        "CASSIEfromDevpost-PayPal.1",
+        "GemmaJudges",
+        "Udacity-ML-PyTorch-Finding-Donors-Project",
+        "ares-claim-verifier",
+        "ares-loop",
+        "date-safety-vibe-checker",
+        "keyring-paypal",
+        "risk-managed-etf-agent",
+        "roadguard-hybrid",
+        "safety-net-switchboard",
+        "spotinsight-ai-knighthacks",
+        "spotinsight-ai-v1.3"
+      ],
+      "input_resume": [
+        "Amazon",
+        "Orlando Health"
+      ],
+      "verified_credential": [
+        "Rollins College transcript (B.A. Economics)",
+        "Seminole State College Technical Certificate, Computer Programming",
+        "Udacity Skills Profile (119 STRONG signals)"
+      ]
+    },
+    "sql_provenance": {
+      "sources": [
+        "BEACON-FAAB.v1",
+        "Orlando Health",
+        "ares-loop",
+        "date-safety-vibe-checker",
+        "risk-managed-etf-agent"
+      ],
+      "tiers": [
+        "github_repo",
+        "input_resume"
+      ]
+    },
+    "verified_skill_count": 69,
+    "verified_tiers": [
+      "featured_repo",
+      "github_repo",
+      "input_resume",
+      "verified_credential"
+    ]
+  }
 }
