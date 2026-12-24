@@ -168,18 +168,21 @@ def compute_funnel_diagnostic(
     by_ats: dict[str, SegmentMetrics] = defaultdict(SegmentMetrics)
 
     for job in submitted_jobs:
-        status = str(job.get("status", "Applied"))
+        status = str(job.get("applied_status") or job.get("status") or "")
         if status.lower() not in ("applied", "submitted"):
             continue
-        jid = str(job.get("tracked_demo_id") or job.get("job_id") or job.get("index") or "")
-        arm = normalize_ab_arm(job.get("ab_arm") or job.get("arm"))
-        loc = classify_location_bucket(str(job.get("location", "")), str(job.get("location_mode", "")))
-        track = str(job.get("role_track") or job.get("track") or "unknown").strip()
+        jid = str(job.get("tracked_demo_id") or job.get("job_id") or job.get("job_index") or job.get("index") or "")
+        arm = normalize_ab_arm(job.get("ab_arm") or job.get("resume_variant") or job.get("arm"))
+        loc_str = f"{job.get('location', '')} {job.get('region', '')}".strip()
+        mode_str = str(job.get("location_mode") or job.get("work_mode") or "")
+        loc = classify_location_bucket(loc_str, mode_str)
+        track = str(job.get("track") or job.get("role_track") or "unknown").strip()
         ats = str(job.get("ats_source") or job.get("ats") or "unknown").strip().lower()
 
         if jid:
-            if job.get("submitted_at"):
-                submitted_at_by_job[jid] = str(job["submitted_at"])
+            sub_ts = job.get("applied_at") or job.get("submitted_at")
+            if sub_ts:
+                submitted_at_by_job[jid] = str(sub_ts)
             job_meta[jid] = {"arm": arm, "loc": loc, "track": track, "ats": ats}
 
         for bucket in (totals, by_arm[arm], by_loc[loc], by_track[track], by_ats[ats]):
