@@ -8,6 +8,11 @@ import sys
 from pathlib import Path
 
 from .eval_harness import run_eval
+from .funnel_diagnostic import (
+    compute_funnel_diagnostic,
+    load_json_entries,
+    render_funnel_markdown,
+)
 from .pages_builder import build_pages
 from .qa_store import (
     VerifiedQAStore,
@@ -188,6 +193,36 @@ def cmd_qa_answer(args: argparse.Namespace) -> int:
     return 0
 
 
+
+def cmd_funnel(args: argparse.Namespace) -> int:
+    submitted_jobs: list[dict] = []
+    for bp in args.batches:
+        submitted_jobs.extend(load_json_entries(Path(bp)))
+    tracker_entries = load_json_entries(Path(args.tracker))
+    clicks = load_json_entries(Path(args.clicks)) if args.clicks else []
+    report = compute_funnel_diagnostic(
+        submitted_jobs,
+        tracker_entries,
+        clicks,
+        min_scanner_seconds=args.min_scanner_seconds,
+    )
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "funnel_diagnostic.json").write_text(
+        json.dumps(report.to_dict(), indent=2) + "\n", encoding="utf-8"
+    )
+    (out_dir / "funnel_diagnostic.md").write_text(
+        render_funnel_markdown(report), encoding="utf-8"
+    )
+    t = report.totals
+    print(
+        f"funnel: submitted={t['submitted']} click_jobs={t['human_click_jobs']} "
+        f"scanner_filtered={report.scanner_clicks_filtered} auto_oa={t['auto_assessments']} "
+        f"human_screens={t['human_screens']} rejections={t['rejections']}"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ares-loop", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -236,6 +271,13 @@ def build_parser() -> argparse.ArgumentParser:
     qa.add_argument("--answers", required=True, help="JSON file of user-confirmed answers")
     qa.add_argument("--out", default=str(OUT / "qa"))
     qa.set_defaults(func=cmd_qa_answer)
+    fn = sub.add_parser("funnel", help="run Stage 1-4 funnel-break diagnostic and A/B readout")
+    fn.add_argument("--tracker", required=True, help="JSON file of next_steps_tracker entries")
+    fn.add_argument("--batches", nargs="+", required=True, help="One or more batch_jobs.json files")
+    fn.add_argument("--clicks", help="Optional JSON file of redirector click events")
+    fn.add_argument("--min-scanner-seconds", type=int, default=90, help="Filter clicks <N seconds after submit")
+    fn.add_argument("--out", default=str(OUT / "funnel"))
+    fn.set_defaults(func=cmd_funnel)
     return p
 
 

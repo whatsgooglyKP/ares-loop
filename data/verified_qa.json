@@ -8,7 +8,10 @@
       "canonical_question": "Do you hold an active or prior U.S. security clearance?",
       "category": "clearance",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "No",
       "patterns": [
         "(?:active|current|prior|existing).{0,30}security\\s+clearance",
@@ -18,7 +21,9 @@
       "skip_when_question_requires": true,
       "skip_category": "not_qualified",
       "skip_reason": "Requires active or prior security clearance",
-      "disqualifier_on": ["No"],
+      "disqualifier_on": [
+        "No"
+      ],
       "scope": "global",
       "company_slug": "",
       "verified_at": "2026-12-22T00:00:00Z",
@@ -53,12 +58,39 @@
       ]
     },
     {
+      "question_key": "general_programming_experience_years",
+      "intent_key": "general_programming_experience_years",
+      "canonical_question": "How many years of general (non-professional) programming language experience do you have?",
+      "category": "skill_experience",
+      "field_type": "number",
+      "options": [],
+      "answer": "1",
+      "patterns": [
+        "years\\s+of\\s+(?:general|personal|project|hands[- ]on)\\s+(?:programming|coding)\\s+experience"
+      ],
+      "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
+      "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
+      "ttl_days": 180,
+      "verified_at": "2026-12-23T00:00:00Z",
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "How many years of general (non-professional) programming language experience do you have?"
+      ]
+    },
+    {
       "question_key": "immediate_start",
       "intent_key": "immediate_start",
       "canonical_question": "Are you available to start immediately?",
       "category": "hours_availability",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "Yes",
       "patterns": [
         "available\\s+to\\s+start\\s+immediately",
@@ -83,7 +115,10 @@
       "canonical_question": "Are you willing to work onsite or hybrid?",
       "category": "relocation",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "Yes",
       "patterns": [
         "willing\\s+to\\s+(?:work|commute).{0,25}(?:onsite|on[- ]site|hybrid|in[- ]office)",
@@ -107,7 +142,10 @@
       "canonical_question": "Are you willing to relocate within the United States?",
       "category": "relocation",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "Yes",
       "patterns": [
         "(?:willing|open)\\s+to\\s+relocat"
@@ -130,7 +168,10 @@
       "canonical_question": "Have you ever worked at Amazon?",
       "category": "prior_employment",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "Yes",
       "patterns": [
         "(?:ever|previously)\\s+(?:worked|employed)\\s+(?:at|for|by)\\s+amazon"
@@ -153,7 +194,10 @@
       "canonical_question": "Have you ever worked at Orlando Health?",
       "category": "prior_employment",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "Yes",
       "patterns": [
         "(?:ever|previously)\\s+(?:worked|employed)\\s+(?:at|for|by)\\s+orlando\\s+health"
@@ -171,12 +215,39 @@
       ]
     },
     {
+      "question_key": "professional_swe_experience_years",
+      "intent_key": "professional_swe_experience_years",
+      "canonical_question": "How many years of professional software engineering experience do you have?",
+      "category": "skill_experience",
+      "field_type": "number",
+      "options": [],
+      "answer": "0",
+      "patterns": [
+        "years\\s+of\\s+professional\\s+(?:software\\s+engineering|swe|software\\s+development)\\s+experience"
+      ],
+      "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
+      "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
+      "ttl_days": 180,
+      "verified_at": "2026-12-23T00:00:00Z",
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "How many years of professional software engineering experience do you have?"
+      ]
+    },
+    {
       "question_key": "references_required",
       "intent_key": "references_required",
       "canonical_question": "Please provide professional references.",
       "category": "references",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "No",
       "patterns": [
         "provide.{0,25}references?",
@@ -186,7 +257,9 @@
       "skip_when_question_requires": true,
       "skip_category": "user_preference",
       "skip_reason": "Application requires references (candidate skips reference-required applications)",
-      "disqualifier_on": ["No"],
+      "disqualifier_on": [
+        "No"
+      ],
       "scope": "global",
       "company_slug": "",
       "verified_at": "2026-12-23T17:18:00Z",
@@ -226,7 +299,10 @@
       "canonical_question": "Will you now or in the future require sponsorship for employment visa status?",
       "category": "work_authorization",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "No",
       "patterns": [
         "require.{0,25}sponsorship",
@@ -250,7 +326,10 @@
       "canonical_question": "Are you a U.S. Person under ITAR / Export Control regulations?",
       "category": "work_authorization",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "Yes",
       "patterns": [
         "u\\.?s\\.?\\s+person.{0,30}(?:itar|export\\s+control)",
@@ -274,7 +353,10 @@
       "canonical_question": "Are you legally authorized to work in the United States?",
       "category": "work_authorization",
       "field_type": "yes_no",
-      "options": ["Yes", "No"],
+      "options": [
+        "Yes",
+        "No"
+      ],
       "answer": "Yes",
       "patterns": [
         "authorized\\s+to\\s+work\\s+in\\s+the\\s+(?:united\\s+states|u\\.?s\\.?)",
@@ -290,6 +372,54 @@
       "provenance": "user_confirmed",
       "source_prompts": [
         "Are you legally authorized to work in the United States?"
+      ]
+    },
+    {
+      "question_key": "verified_sql_experience_years",
+      "intent_key": "verified_sql_experience_years",
+      "canonical_question": "How many years of SQL experience do you have?",
+      "category": "skill_experience",
+      "field_type": "number",
+      "options": [],
+      "answer": "3",
+      "patterns": [
+        "how\\s+many\\s+years\\s+of\\s+(?:production\\s+|professional\\s+)?sql\\s+experience"
+      ],
+      "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
+      "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
+      "ttl_days": 180,
+      "verified_at": "2026-12-23T00:00:00Z",
+      "source": "user_confirmed",
+      "provenance": "resume_verified",
+      "source_prompts": [
+        "How many years of SQL experience do you have?"
+      ]
+    },
+    {
+      "question_key": "verified_tableau_experience_years",
+      "intent_key": "verified_tableau_experience_years",
+      "canonical_question": "How many years of Tableau experience do you have?",
+      "category": "skill_experience",
+      "field_type": "number",
+      "options": [],
+      "answer": "3",
+      "patterns": [
+        "how\\s+many\\s+years\\s+of\\s+(?:production\\s+|professional\\s+)?tableau\\s+experience"
+      ],
+      "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
+      "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
+      "ttl_days": 180,
+      "verified_at": "2026-12-23T00:00:00Z",
+      "source": "user_confirmed",
+      "provenance": "resume_verified",
+      "source_prompts": [
+        "How many years of Tableau experience do you have?"
       ]
     }
   ]
