@@ -1,9 +1,10 @@
 {
-  "schema_version": "1.0",
-  "updated_at": "2026-12-23T18:15:00Z",
+  "schema_version": "2.0",
+  "updated_at": "2026-12-24T14:30:00Z",
   "entries": [
     {
       "question_key": "active_security_clearance",
+      "intent_key": "active_security_clearance",
       "canonical_question": "Do you hold an active or prior U.S. security clearance?",
       "category": "clearance",
       "field_type": "yes_no",
@@ -15,12 +16,21 @@
         "\\bts/sci\\b|\\btop\\s+secret\\b|polygraph"
       ],
       "skip_when_question_requires": true,
+      "skip_category": "not_qualified",
       "skip_reason": "Requires active or prior security clearance",
+      "disqualifier_on": ["No"],
+      "scope": "global",
+      "company_slug": "",
       "verified_at": "2026-12-22T00:00:00Z",
-      "source": "user_confirmed"
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "Do you hold an active or prior U.S. security clearance?"
+      ]
     },
     {
       "question_key": "compensation_rule",
+      "intent_key": "compensation_rule",
       "canonical_question": "What are your salary or compensation expectations?",
       "category": "compensation",
       "field_type": "text",
@@ -31,12 +41,20 @@
         "salary\\s+expectations?"
       ],
       "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
       "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
       "verified_at": "2026-12-22T00:00:00Z",
-      "source": "user_confirmed"
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "What are your salary or compensation expectations?"
+      ]
     },
     {
       "question_key": "immediate_start",
+      "intent_key": "immediate_start",
       "canonical_question": "Are you available to start immediately?",
       "category": "hours_availability",
       "field_type": "yes_no",
@@ -47,12 +65,21 @@
         "immediate\\s+start"
       ],
       "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
       "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
+      "ttl_days": 90,
       "verified_at": "2026-12-22T00:00:00Z",
-      "source": "user_confirmed"
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "Are you available to start immediately?"
+      ]
     },
     {
       "question_key": "open_to_onsite_hybrid",
+      "intent_key": "open_to_onsite_hybrid",
       "canonical_question": "Are you willing to work onsite or hybrid?",
       "category": "relocation",
       "field_type": "yes_no",
@@ -63,12 +90,20 @@
         "comfortable\\s+working\\s+(?:onsite|on[- ]site|hybrid)"
       ],
       "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
       "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
       "verified_at": "2026-12-23T06:01:00Z",
-      "source": "user_confirmed"
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "Are you willing to work onsite or hybrid?"
+      ]
     },
     {
       "question_key": "open_to_relocation",
+      "intent_key": "open_to_relocation",
       "canonical_question": "Are you willing to relocate within the United States?",
       "category": "relocation",
       "field_type": "yes_no",
@@ -78,12 +113,66 @@
         "(?:willing|open)\\s+to\\s+relocat"
       ],
       "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
       "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
       "verified_at": "2026-12-22T00:00:00Z",
-      "source": "user_confirmed"
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "Are you willing to relocate within the United States?"
+      ]
+    },
+    {
+      "question_key": "prior_employment",
+      "intent_key": "prior_employment",
+      "canonical_question": "Have you ever worked at Amazon?",
+      "category": "prior_employment",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "Yes",
+      "patterns": [
+        "(?:ever|previously)\\s+(?:worked|employed)\\s+(?:at|for|by)\\s+amazon"
+      ],
+      "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
+      "skip_reason": "",
+      "scope": "company_specific",
+      "company_slug": "amazon",
+      "verified_at": "2026-12-23T00:00:00Z",
+      "source": "user_confirmed",
+      "provenance": "resume_verified",
+      "source_prompts": [
+        "Have you ever worked at Amazon?"
+      ]
+    },
+    {
+      "question_key": "prior_employment",
+      "intent_key": "prior_employment",
+      "canonical_question": "Have you ever worked at Orlando Health?",
+      "category": "prior_employment",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "Yes",
+      "patterns": [
+        "(?:ever|previously)\\s+(?:worked|employed)\\s+(?:at|for|by)\\s+orlando\\s+health"
+      ],
+      "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
+      "skip_reason": "",
+      "scope": "company_specific",
+      "company_slug": "orlando_health",
+      "verified_at": "2026-12-23T00:00:00Z",
+      "source": "user_confirmed",
+      "provenance": "resume_verified",
+      "source_prompts": [
+        "Have you ever worked at Orlando Health?"
+      ]
     },
     {
       "question_key": "references_required",
+      "intent_key": "references_required",
       "canonical_question": "Please provide professional references.",
       "category": "references",
       "field_type": "yes_no",
@@ -95,12 +184,21 @@
         "list\\s+(?:your\\s+)?references?"
       ],
       "skip_when_question_requires": true,
+      "skip_category": "user_preference",
       "skip_reason": "Application requires references (candidate skips reference-required applications)",
+      "disqualifier_on": ["No"],
+      "scope": "global",
+      "company_slug": "",
       "verified_at": "2026-12-23T17:18:00Z",
-      "source": "user_confirmed"
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "Please provide professional references."
+      ]
     },
     {
       "question_key": "sat_act_score",
+      "intent_key": "sat_act_score",
       "canonical_question": "What was your SAT or ACT score?",
       "category": "education",
       "field_type": "text",
@@ -111,12 +209,20 @@
         "\\bact\\b.{0,15}score"
       ],
       "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
       "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
       "verified_at": "2026-12-22T00:00:00Z",
-      "source": "user_confirmed"
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "What was your SAT or ACT score?"
+      ]
     },
     {
       "question_key": "sponsorship_required",
+      "intent_key": "sponsorship_required",
       "canonical_question": "Will you now or in the future require sponsorship for employment visa status?",
       "category": "work_authorization",
       "field_type": "yes_no",
@@ -127,12 +233,44 @@
         "visa\\s+sponsorship"
       ],
       "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
       "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
       "verified_at": "2026-12-22T00:00:00Z",
-      "source": "user_confirmed"
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "Will you now or in the future require sponsorship for employment visa status?"
+      ]
+    },
+    {
+      "question_key": "us_person_itar",
+      "intent_key": "us_person_itar",
+      "canonical_question": "Are you a U.S. Person under ITAR / Export Control regulations?",
+      "category": "work_authorization",
+      "field_type": "yes_no",
+      "options": ["Yes", "No"],
+      "answer": "Yes",
+      "patterns": [
+        "u\\.?s\\.?\\s+person.{0,30}(?:itar|export\\s+control)",
+        "\\bitar\\b.{0,30}(?:eligible|u\\.?s\\.?\\s+person|citizen)"
+      ],
+      "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
+      "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
+      "verified_at": "2026-12-24T14:30:00Z",
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "Are you a U.S. Person under ITAR / Export Control regulations?"
+      ]
     },
     {
       "question_key": "us_work_authorization",
+      "intent_key": "us_work_authorization",
       "canonical_question": "Are you legally authorized to work in the United States?",
       "category": "work_authorization",
       "field_type": "yes_no",
@@ -143,9 +281,16 @@
         "legally\\s+eligible\\s+to\\s+work\\s+in\\s+the\\s+(?:united\\s+states|u\\.?s\\.?)"
       ],
       "skip_when_question_requires": false,
+      "skip_category": "not_qualified",
       "skip_reason": "",
+      "scope": "global",
+      "company_slug": "",
       "verified_at": "2026-12-22T00:00:00Z",
-      "source": "user_confirmed"
+      "source": "user_confirmed",
+      "provenance": "user_confirmed",
+      "source_prompts": [
+        "Are you legally authorized to work in the United States?"
+      ]
     }
   ]
 }

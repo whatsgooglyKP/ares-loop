@@ -117,11 +117,26 @@ def cmd_qa_check(args: argparse.Namespace) -> int:
     (out_dir / "scout_exclusions.json").write_text(
         json.dumps(result.scout_exclusions, indent=2) + "\n", encoding="utf-8"
     )
+    snapshots = {
+        r.job_id: {
+            "company": r.company,
+            "title": r.title,
+            "status": r.status,
+            "submitted_qa_snapshot": r.submitted_qa_snapshot,
+        }
+        for r in result.roles
+    }
+    (out_dir / "submitted_qa_snapshots.json").write_text(
+        json.dumps(snapshots, indent=2) + "\n", encoding="utf-8"
+    )
     c = result.counts
     print(
         f"qa-check: Ready_To_Submit={c['Ready_To_Submit']} "
+        f"Ready_With_Essays={c['Ready_With_Essays']} "
         f"Paused_Needs_Input={c['Paused_Needs_Input']} "
         f"Skipped_Not_Qualified={c['Skipped_Not_Qualified']} "
+        f"Skipped_User_Preference={c['Skipped_User_Preference']} "
+        f"Closed={c['Closed']} "
         f"unique_questions={len(result.questionnaire)}"
     )
     return 0
@@ -148,11 +163,26 @@ def cmd_qa_answer(args: argparse.Namespace) -> int:
     (out_dir / "scout_exclusions.json").write_text(
         json.dumps(result.scout_exclusions, indent=2) + "\n", encoding="utf-8"
     )
+    snapshots = {
+        r.job_id: {
+            "company": r.company,
+            "title": r.title,
+            "status": r.status,
+            "submitted_qa_snapshot": r.submitted_qa_snapshot,
+        }
+        for r in result.roles
+    }
+    (out_dir / "submitted_qa_snapshots.json").write_text(
+        json.dumps(snapshots, indent=2) + "\n", encoding="utf-8"
+    )
     c = result.counts
     print(
         f"qa-answer: Ready_To_Submit={c['Ready_To_Submit']} "
+        f"Ready_With_Essays={c['Ready_With_Essays']} "
         f"Paused_Needs_Input={c['Paused_Needs_Input']} "
         f"Skipped_Not_Qualified={c['Skipped_Not_Qualified']} "
+        f"Skipped_User_Preference={c['Skipped_User_Preference']} "
+        f"Closed={c['Closed']} "
         f"remaining_questions={len(result.questionnaire)}"
     )
     return 0
