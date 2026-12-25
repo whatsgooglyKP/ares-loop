@@ -3,9 +3,11 @@
 
 ![ares-loop Live Dashboard Walkthrough](docs/ares-loop-demo.gif)
 
-[![CI](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml/badge.svg)](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml) [![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-2563eb)](https://whatsgooglykp.github.io/ares-loop/)
+[![CI](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml/badge.svg)](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml) [![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-2563eb)](https://whatsgooglykp.github.io/ares-loop/) [![YouTube Demo](https://img.shields.io/badge/Demo_Video-YouTube_(80s)-dc2626?logo=youtube&logoColor=white)](https://youtu.be/oME53gyZSi8)
 
 **Live interactive dashboard:** [https://whatsgooglykp.github.io/ares-loop/](https://whatsgooglykp.github.io/ares-loop/) (auto-built on every push to `main` via GitHub Actions).
+
+**80-second demo video:** [Watch on YouTube](https://youtu.be/oME53gyZSi8) — walks through the live telemetry HUD, 165/165 local Claim-Verifier Gate evals, the 8-model public Kaggle Honesty Benchmark, and the 4-stage production loop.
 
 A closed-loop, two-workflow agent that turns finished hackathon builds into verified project cards,
 demo-video edit plans, and tailored career outputs, then uses target job postings to decide what to
