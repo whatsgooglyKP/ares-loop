@@ -506,6 +506,9 @@
     }
     tr:last-child td { border-bottom: none; }
     tbody tr:hover td { background: var(--surface-subtle); }
+    tr.row-link { cursor: pointer; }
+    tr.row-link:hover td { background: var(--surface-hover); }
+    tr.row-link:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
     /* Chips & Tags */
     .tags { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -843,7 +846,6 @@
           <span class="breadcrumb-page" id="topbar-title">Overview</span>
         </div>
         <div class="topbar-actions">
-          <span class="pill success" id="topbar-verifier-pill">100% Claim Accuracy</span>
           <button class="icon-btn" id="theme-toggle" type="button" title="Toggle light or dark mode">
             <span id="theme-icon" aria-hidden="true"></span>
             <span id="theme-label">Dark</span>
@@ -858,7 +860,7 @@
         <section class="view active" id="view-overview">
           <div class="page-head">
             <div>
-              <h1 class="page-title">Evidence-Grounded Career &amp; Hackathon Control Plane</h1>
+              <h1 class="page-title">Overview</h1>
               <p class="page-desc">Every project metric is verified against repository evidence before entering the JD ranker or gap detector. Built with zero external runtime dependencies.</p>
             </div>
           </div>
@@ -909,7 +911,6 @@
               <div class="card-head">
                 <div>
                   <h2 class="card-title">Top Skill Gaps Across Target JDs</h2>
-                  <p class="card-sub">Feeds directly into NextHackathonSpec</p>
                 </div>
                 <button class="icon-btn" type="button" data-jump="gaps">Full Breakdown</button>
               </div>
@@ -925,7 +926,7 @@
             <div class="card-head">
               <div>
                 <h2 class="card-title">Verified Project Registry Snapshot</h2>
-                <p class="card-sub">All public repositories passing the Claim-Verifier Gate</p>
+                <p class="card-sub">Repositories that passed the Claim-Verifier Gate</p>
               </div>
               <button class="icon-btn" type="button" data-jump="registry">Explore All</button>
             </div>
@@ -939,7 +940,7 @@
         <section class="view" id="view-graph">
           <div class="page-head">
             <div>
-              <h1 class="page-title">Interactive Multi-Agent State Graph</h1>
+              <h1 class="page-title">Agent Graph</h1>
               <p class="page-desc">LangGraph-style orchestration view of Project Ares: click any agent or gate to inspect its state contract, or simulate a closed-loop run.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -954,9 +955,7 @@
               <div class="card-head">
                 <div>
                   <h2 class="card-title">StateGraph · Nodes, Conditional Gates &amp; Feedback Loop</h2>
-                  <p class="card-sub">Deterministic Python stdlib runtime modeled as an explicit state graph</p>
                 </div>
-                <span class="pill accent">Clickable Nodes</span>
               </div>
               <div class="legend">
                 <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>Agent / Workflow Node</span>
@@ -1002,7 +1001,6 @@
               <div class="card-head">
                 <div>
                   <h2 class="card-title">Job Description Input</h2>
-                  <p class="card-sub">Saved target postings or live custom text</p>
                 </div>
               </div>
               <div style="margin-bottom:14px">
@@ -1127,9 +1125,7 @@
               <div class="card-head">
                 <div>
                   <h2 class="card-title">Generated NextHackathonSpec</h2>
-                  <p class="card-sub">Actionable build target to unlock higher JD coverage</p>
                 </div>
-                <span class="pill warn">Next Loop</span>
               </div>
               <div id="next-spec"></div>
             </div>
@@ -1227,7 +1223,6 @@
     const spec = DATA.next_hackathon_spec || {};
     const projById = Object.fromEntries((DATA.projects || []).map((p) => [p.id, p]));
 
-    document.getElementById("topbar-verifier-pill").textContent = `${pct(cv.precision || 1)} Claim Accuracy`;
 
     // KPI Strip
     const recallLift = ((Number(mm.recall_at_3 || 0) - Number(mb.recall_at_3 || 0)) * 100).toFixed(1);
@@ -1236,7 +1231,7 @@
 
     document.getElementById("kpi-strip").innerHTML = `
       <div class="kpi">
-        <div class="kpi-top"><span>Claim-Verifier Accuracy</span><span class="pill success">Verified</span></div>
+        <div class="kpi-top"><span>Claim-Verifier Accuracy</span></div>
         <div class="kpi-val success">${pct(cv.precision || 1)}</div>
         <div class="kpi-foot">${esc(cv.cases || 0)} test cases · 0 fabricated passed</div>
       </div>
@@ -1353,7 +1348,7 @@
           const m = (p.metrics || [])[0];
           const metricText = m ? `${m.name}: ${m.value}${m.unit ? " " + m.unit : ""}` : "Verified";
           return `
-            <tr>
+            <tr${p.repo_url ? ` class="row-link" data-href="${esc(p.repo_url)}" tabindex="0" title="Open repository"` : ""}>
               <td><strong>${esc(p.name)}</strong></td>
               <td><span class="tag ${p.category === "Personal" ? "accent" : ""}">${esc(p.category)}</span></td>
               <td><code>${esc(metricText)}</code></td>
@@ -1491,7 +1486,7 @@
         </thead>
         <tbody>
           ${rows.map((p) => `
-            <tr>
+            <tr${p.repo_url ? ` class="row-link" data-href="${esc(p.repo_url)}" tabindex="0" title="Open repository"` : ""}>
               <td style="min-width:170px">
                 <strong>${esc(p.name)}</strong><br/>
                 ${p.repo_url ? `<a class="ext" href="${esc(p.repo_url)}" target="_blank" rel="noopener" style="font-size:0.78rem">GitHub &nearr;</a>` : ""}
@@ -1532,6 +1527,21 @@
     });
     renderRegistry();
 
+    // Full-row click opens the project's repository (links inside the row keep their own behavior).
+    const openRow = (tr) => { if (tr && tr.dataset.href) window.open(tr.dataset.href, "_blank", "noopener"); };
+    ["overview-repo-table", "registry-table"].forEach((id) => {
+      const table = document.getElementById(id);
+      table.addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) return;
+        if (window.getSelection && String(window.getSelection())) return;
+        openRow(e.target.closest("tr.row-link"));
+      });
+      table.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" || e.target.tagName !== "TR") return;
+        openRow(e.target.closest("tr.row-link"));
+      });
+    });
+
     // Eval Ring & Table
     document.getElementById("eval-ring-header").innerHTML = `
       ${renderRing(cv.precision || 1, 64, pct(cv.precision || 1))}
@@ -1548,7 +1558,7 @@
         <tr><td>Excluded-term rejection rate</td><td><strong>${pct(cv.excluded_term_rejection_rate)}</strong></td></tr>
         <tr><td>Seed + verify median latency</td><td><code>${Number(lt.seed_verify_median_ms || 0).toFixed(1)} ms</code></td></tr>
         <tr><td>12-JD ranking median latency</td><td><code>${Number(lt.career_rank_median_ms || 0).toFixed(1)} ms</code></td></tr>
-        <tr><td>Deterministic across 5 runs</td><td><span class="pill success">${lt.reproducible ? "Yes · Identical Output" : "No"}</span></td></tr>
+        <tr><td>Deterministic across 5 runs</td><td>${lt.reproducible ? "Yes (identical output)" : "No"}</td></tr>
       </tbody>
     `;
 

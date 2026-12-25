@@ -398,7 +398,7 @@
         '<div class="rd-head"><div class="rd-name">' + esc(p.name) + "</div>" +
         (p.repo_url ? '<a class="rd-link" href="' + esc(p.repo_url) + '" target="_blank" rel="noopener">GitHub ↗</a>' : "") + "</div>" +
         '<div class="rd-badges"><span class="badge cat">' + esc(String(p.category || "").toUpperCase()) + ' PROJECT</span>' +
-        '<span class="badge ok">✓ CLAIM-VERIFIED</span><span class="badge">' + (p.skills || []).length + " SKILLS</span></div>" +
+        '<span class="badge">' + (p.skills || []).length + " SKILLS</span></div>" +
         (p.problem ? '<div class="rd-ps"><b>PROBLEM</b>' + esc(p.problem) + "</div>" : "") +
         (p.solution ? '<div class="rd-ps"><b>SOLUTION</b>' + esc(p.solution) + "</div>" : "") +
         ev +
