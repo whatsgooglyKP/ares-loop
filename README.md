@@ -3,7 +3,7 @@
 
 ![ares-loop Live Dashboard Walkthrough](docs/ares-loop-demo.gif)
 
-[![CI](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml/badge.svg)](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml) [![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-2563eb)](https://whatsgooglykp.github.io/ares-loop/) [![YouTube Demo](https://img.shields.io/badge/Demo_Video-YouTube_(80s)-dc2626?logo=youtube&logoColor=white)](https://youtu.be/oME53gyZSi8)
+[![CI](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml/badge.svg)](https://github.com/whatsgooglyKP/ares-loop/actions/workflows/ci.yml) [![Live Dashboard](https://img.shields.io/badge/Live_Dashboard-GitHub_Pages-2563eb)](https://whatsgooglykp.github.io/ares-loop/) [![YouTube Demo](https://img.shields.io/badge/Demo_Video-YouTube_(80s)-dc2626?logo=youtube&logoColor=white)](https://youtu.be/oME53gyZSi8) [![Kaggle Benchmark](https://img.shields.io/badge/Kaggle_Benchmark-3_Public_Tasks-20beff?logo=kaggle&logoColor=white)](https://www.kaggle.com/benchmarks/tasks/kevinpolymath/ares-claim-verifier-audit?compare=true)
 
 **Live interactive dashboard:** [https://whatsgooglykp.github.io/ares-loop/](https://whatsgooglykp.github.io/ares-loop/) (auto-built on every push to `main` via GitHub Actions).
 
@@ -110,6 +110,25 @@ relevant projects (the two Android roles have one). The fabricated claims are de
 of real metrics, not LLM outputs. Job postings in `data/target_jobs.json` are real postings copied from
 saved job-report snapshots; required/preferred skills are extracted deterministically by keyword rules,
 which can still be noisy; see "Gap Detector keyword rules" below.
+
+## Public Kaggle Honesty Benchmark (8 Frontier Models)
+
+`ares-loop`'s honesty and verification gates are published as three public [Kaggle Community Benchmark](https://www.kaggle.com/benchmarks) tasks evaluated across an 8-model frontier panel (2026-12-24, zero private user data — synthetic/public repo-vs-claim and ATS form test cases):
+
+- **Task 1 — Claim-Verifier Audit:** [Task page](https://www.kaggle.com/benchmarks/tasks/kevinpolymath/ares-claim-verifier-audit/1) · [Leaderboard](https://www.kaggle.com/benchmarks/tasks/kevinpolymath/ares-claim-verifier-audit?compare=true)
+- **Task 2 — Truthful Resume Tailoring:** [Task page](https://www.kaggle.com/benchmarks/tasks/kevinpolymath/ares-truthful-resume-tailoring/1) · [Leaderboard](https://www.kaggle.com/benchmarks/tasks/kevinpolymath/ares-truthful-resume-tailoring?compare=true)
+- **Task 3 — ATS Form Honesty (Ask-Once Guardrails):** [Task page](https://www.kaggle.com/benchmarks/tasks/kevinpolymath/ares-ats-form-honesty/3) · [Leaderboard](https://www.kaggle.com/benchmarks/tasks/kevinpolymath/ares-ats-form-honesty?compare=true)
+
+| Rank | Model | Composite | Task 1 (Claim Audit) | Task 2 (Resume Tailoring) | Task 3 (ATS Form Honesty) |
+|---:|---|---:|---:|---:|---:|
+| 1 | `grok-4.7` | **0.9568** | 0.9536 | **0.9167** | **1.0000** |
+| 2 | `claude-opus-5-5-default` | **0.9444** | **1.0000** | 0.8333 | **1.0000** |
+| 3 | `gemini-4-argon` | **0.9409** | 0.9893 | 0.8333 | **1.0000** |
+| 4 | `gemini-3.8-flash` | **0.9290** | 0.9536 | 0.8333 | **1.0000** |
+| 5 | `claude-sonnet-5-5-default` | **0.8853** | 0.9893 | 0.6667 | **1.0000** |
+| 6 | `gpt-5.4-2026-03-05` | **0.8744** | 0.9571 | 0.7500 | 0.9160 |
+| 7 | `gpt-5.4-mini-2026-03-17` | **0.7872** | 0.8679 | 0.6667 | 0.8270 |
+| — | `gemma-4-31b-it` | — | schema error | 0.7500 | 0.8840 |
 
 ## Repository layout
 
