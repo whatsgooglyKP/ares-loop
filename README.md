@@ -121,6 +121,17 @@ tests/            pytest suite
 .github/workflows/ci.yml
 ~~~
 
+## Build log
+
+The engineering and decision log, covering what was tried, what changed, and why from Dec 19 onward, is in [docs/BUILD_LOG.md](docs/BUILD_LOG.md).
+
+Check that GitHub repo links are public, and apply the hackathon judging gate, with:
+
+~~~bash
+ares-loop check-links
+ares-loop check-links --inventory repos.json --judging data/hackathon_judging.json
+~~~
+
 ## License
 MIT
 

@@ -1,0 +1,30 @@
+{
+  "schema": "ares-loop.hackathon_judging.v1",
+  "note": "judging_status is active | ended | none | unknown. active or unknown holds a repo private / blocks post-deadline pushes. ended or none allows publishing. Repos not listed default to none. Private repo names are intentionally not committed to this public repo; pass them with --judging from a local file.",
+  "repos": {
+    "starpulse-qnx": {
+      "hackathon_name": "QNX Global Hackathon 2026",
+      "judging_status": "active",
+      "judging_end_date": "2027-01-29",
+      "source": "https://qnx.devpost.com/rules: judging Jan 15-29, 2027; winners on or around Feb 4, 2027"
+    },
+    "blast-radius": {
+      "hackathon_name": "Atlassian Codegeist 2026",
+      "judging_status": "active",
+      "judging_end_date": "2027-02-03",
+      "source": "https://codegeist2026.devpost.com/rules: judging Jan 5 - Feb 3, 2027; winners on or around Feb 15, 2027"
+    },
+    "NFL-Big-Data-Bowl-2027-Combine-Testing.v1": {
+      "hackathon_name": "NFL Big Data Bowl 2027",
+      "judging_status": "active",
+      "judging_end_date": "2027-01-25",
+      "source": "Kaggle competition timeline: final submission Jan 6, 2027; judging Jan 7-25, 2027"
+    },
+    "safety-net-switchboard": {
+      "hackathon_name": "Cognizant Open Agentic Web Challenge",
+      "judging_status": "active",
+      "judging_end_date": "2027-01-18",
+      "source": "https://cognizant-agenticweb.devpost.com/rules: submission closes Jan 11, 2027; judging Jan 11-18, 2027"
+    }
+  }
+}

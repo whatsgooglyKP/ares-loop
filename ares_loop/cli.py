@@ -1,4 +1,4 @@
-"""Command-line interface: seed, ship, career, eval, pages."""
+"""Command-line interface: seed, ship, career, eval, pages, qa-check, qa-answer, funnel, check-links."""
 
 from __future__ import annotations
 
@@ -22,6 +22,12 @@ from .qa_store import (
     render_questionnaire_markdown,
 )
 from .registry import ProjectRegistry
+from .repo_visibility import (
+    check_public_repos,
+    collect_linked_repo_urls,
+    evaluate_account_repos,
+    load_json,
+)
 from .schema import ProjectCard
 from .seed import DEFAULT_CLONES, PACKAGE_ROOT, seed_registry
 from .workflow1_shipper import ship
@@ -223,6 +229,62 @@ def cmd_funnel(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_check_links(args: argparse.Namespace) -> int:
+    root = Path(args.root)
+    linked = collect_linked_repo_urls(root)
+    urls = list(linked)
+    for extra in args.url or []:
+        if extra not in urls:
+            urls.append(extra)
+    checks = check_public_repos(urls, timeout=args.timeout)
+    by_url = {c.url.lower(): c for c in checks}
+    del by_url
+    print(f"linked repo URLs: {len(checks)}")
+    failures = 0
+    for c in checks:
+        flag = "public" if c.public else "NOT PUBLIC"
+        if not c.public:
+            failures += 1
+        status = c.status if c.status is not None else f"error ({c.error})"
+        print(f"  {status}  {flag}  {c.url}")
+
+    report: dict = {"linked": [dict(c.to_dict(), sources=linked.get(c.url, [])) for c in checks]}
+    if args.inventory:
+        inventory = load_json(Path(args.inventory))
+        if isinstance(inventory, dict):
+            inventory = inventory.get("repos", [])
+        judging: dict = {}
+        for jp in args.judging or []:
+            data = load_json(Path(jp))
+            judging.update(data.get("repos", data))
+        inv_checks = check_public_repos([r["url"] for r in inventory], timeout=args.timeout)
+        inv_by_url = {c.url.lower(): c for c in inv_checks}
+        decisions = evaluate_account_repos(inventory, judging, inv_by_url)
+        report["account_repos"] = [d.to_dict() for d in decisions]
+        pub = sum(d.visibility == "public" for d in decisions)
+        priv = sum(d.visibility == "private" for d in decisions)
+        print(f"account repos: {len(decisions)} (public {pub}, private {priv})")
+        for d in decisions:
+            status = d.http_status if d.http_status is not None else "error"
+            hack = f" | {d.hackathon_name}" if d.hackathon_name else ""
+            skills = "yes" if d.skill_evidence_allowed else "no"
+            print(
+                f"  {status}  {d.visibility:7}  judging={d.judging_status:7}  "
+                f"{d.publish_decision:27}  skills={skills:3}  {d.name}{hack}"
+            )
+        counts: dict[str, int] = {}
+        for d in decisions:
+            counts[d.publish_decision] = counts.get(d.publish_decision, 0) + 1
+        print("publish decisions: " + ", ".join(f"{k}={v}" for k, v in sorted(counts.items())))
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(f"wrote {out}")
+    print(f"linked repo URLs not returning HTTP 200: {failures}")
+    return 1 if failures else 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="ares-loop", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -278,6 +340,25 @@ def build_parser() -> argparse.ArgumentParser:
     fn.add_argument("--min-scanner-seconds", type=int, default=90, help="Filter clicks <N seconds after submit")
     fn.add_argument("--out", default=str(OUT / "funnel"))
     fn.set_defaults(func=cmd_funnel)
+    cl = sub.add_parser(
+        "check-links",
+        help="unauthenticated HTTP check that linked GitHub repos are public, plus the hackathon publish gate",
+    )
+    cl.add_argument("--root", default=str(PACKAGE_ROOT), help="repo root to scan for linked GitHub repo URLs")
+    cl.add_argument("--url", action="append", help="extra GitHub repo URL to check (repeatable)")
+    cl.add_argument(
+        "--inventory",
+        help="JSON list of account repos (gh repo list --json name,url,isPrivate,isFork,description)",
+    )
+    cl.add_argument(
+        "--judging",
+        action="append",
+        default=None,
+        help="JSON file of hackathon judging status per repo (repeatable; later files override)",
+    )
+    cl.add_argument("--timeout", type=float, default=20.0)
+    cl.add_argument("--out", help="optional path to write the JSON report")
+    cl.set_defaults(func=cmd_check_links)
     return p
 
 
