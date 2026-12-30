@@ -1,0 +1,10 @@
+repos:
+  - repo: local
+    hooks:
+      - id: secret-guard-pre-commit
+        name: Scan staged changes for secrets
+        entry: python scripts/secret_guard.py pre-commit
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-commit]
