@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-12-31T22:47:03Z",
+  "job_id": "kill-001",
+  "killed_worker": "kill-worker-a",
+  "completing_worker": "kill-worker-b",
+  "result_count": 1,
+  "duplicate_enqueue_kept_one_result": true,
+  "lost": false,
+  "passed": true,
+  "notes": "Worker A was SIGKILLed after it started the job. Visibility timeout returned the message to the queue. Worker B wrote exactly one result. A duplicate SQS delivery left that result unchanged."
+}

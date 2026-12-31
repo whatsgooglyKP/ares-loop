@@ -68,3 +68,6 @@ vertex_eval_report*.jsonl
 
 # Local read-only evidence clones
 clones/
+
+# Local Go worker build artifacts
+cloud-workers/bin/

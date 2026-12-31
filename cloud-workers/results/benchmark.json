@@ -1,0 +1,44 @@
+{
+  "generated_at": "2026-12-31T22:48:52Z",
+  "emulator": "http://127.0.0.1:4566",
+  "job_set": "synthetic claim-verification jobs",
+  "delay_ms": 40,
+  "runs": [
+    {
+      "workers": 1,
+      "jobs": 48,
+      "completed": 48,
+      "duration_ms": 2674.649,
+      "throughput_jobs_per_s": 17.946278295983916,
+      "latency_p50_ms": 1430.19,
+      "latency_p95_ms": 2565.081,
+      "latency_p99_ms": 2666.039,
+      "lost_jobs": 0,
+      "duplicate_results": 0
+    },
+    {
+      "workers": 2,
+      "jobs": 48,
+      "completed": 48,
+      "duration_ms": 1529.369,
+      "throughput_jobs_per_s": 31.38548433158453,
+      "latency_p50_ms": 880.177,
+      "latency_p95_ms": 1432.855,
+      "latency_p99_ms": 1479.624,
+      "lost_jobs": 0,
+      "duplicate_results": 0
+    },
+    {
+      "workers": 4,
+      "jobs": 48,
+      "completed": 48,
+      "duration_ms": 926.341,
+      "throughput_jobs_per_s": 51.816720115613464,
+      "latency_p50_ms": 597.105,
+      "latency_p95_ms": 853.479,
+      "latency_p99_ms": 892.609,
+      "lost_jobs": 0,
+      "duplicate_results": 0
+    }
+  ]
+}
