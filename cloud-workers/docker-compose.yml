@@ -1,0 +1,17 @@
+services:
+  localstack:
+    image: localstack/localstack:4.3
+    container_name: ares-cloud-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      SERVICES: sqs,s3
+      AWS_DEFAULT_REGION: us-east-1
+      DEBUG: "0"
+      PERSISTENCE: "0"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:4566/_localstack/health')\""]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+      start_period: 8s

@@ -321,6 +321,16 @@ All times are America/New_York (ET).
 
 ---
 
+## December 31, 2026 — In-progress extension: Ares Cloud Workers
+
+### 29. Local Go workers for claim-verification jobs
+- **What we tried:** Portfolio gap work for AWS, distributed systems, and Go. The goal is a zero-cost local worker pool around the existing Claim-Verifier Gate, without adding dependencies to the Python core and without touching registry storage internals.
+- **What changed:** Added `cloud-workers/` as its own Go module. Jobs are synthetic claim-verification requests: a project-card fragment plus an evidence bundle. LocalStack provides SQS and S3. An optional stdlib producer (`scripts/enqueue_cloud_jobs.py`) uploads inputs and enqueues messages. Workers retry with backoff, honor visibility timeouts, write results with `If-None-Match: *`, and send poison or exhausted messages to a dead-letter queue.
+- **Status:** In-progress extension. Kill-worker test passed: worker A was SIGKILLed mid-job, worker B completed `kill-001`, and a duplicate enqueue left exactly one result. Benchmark on 48 synthetic jobs with a 40 ms delay: 1 worker 17.95 jobs/s (p50 1430 ms), 2 workers 31.39 jobs/s (p50 880 ms), 4 workers 51.82 jobs/s (p50 597 ms), with 0 lost and 0 duplicate results. Files: `cloud-workers/results/`.
+- **Why:** Show queue-based workers, idempotent processing, and failure recovery on top of the existing verifier, using fictional jobs only.
+
+---
+
 ## Open items recorded in the sources
 - Link the three public Kaggle task pages and the leaderboard from `ares-loop/README.md` (PR reported as awaiting approval).
 - `evals/funnel_baseline_2026-12-25/`, `uv.lock`, and `videos/` are untracked in git.

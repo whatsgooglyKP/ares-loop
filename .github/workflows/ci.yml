@@ -54,3 +54,16 @@ jobs:
         run: |
           python -m ares_loop.cli seed
           python -m ares_loop.cli eval
+
+  go-workers:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud-workers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Go unit tests
+        run: go test ./...

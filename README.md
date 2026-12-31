@@ -168,10 +168,25 @@ which can still be noisy; see "Gap Detector keyword rules" below.
 ~~~
 ares_loop/        schema, exclusions, registry, verifier, skills, seed, workflows, eval harness, CLI
 ares_loop/secure_store/  optional PostgreSQL backend, migrations, auth, audit, backup (in-progress)
+cloud-workers/    optional Go workers: SQS jobs, S3 inputs/results, LocalStack compose
 data/             seed metadata, 12 target postings, registry JSON export
 evals/            relevance labels, eval_report.json, EVAL_SUMMARY.md
+scripts/          optional helpers, including the cloud-job producer
 tests/            pytest suite
 .github/workflows/ci.yml
+~~~
+
+## Ares Cloud Workers (in progress)
+
+Optional extension: a Go worker pool that runs the claim-verifier gate on synthetic jobs pulled from a local AWS emulator. SQS carries jobs, S3 stores inputs and results, and the Python core stays zero-dependency. See [docs/CLOUD_WORKERS.md](docs/CLOUD_WORKERS.md).
+
+~~~bash
+sudo docker compose -f cloud-workers/docker-compose.yml up -d
+export AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_REGION=us-east-1
+export AWS_ENDPOINT_URL=http://127.0.0.1:4566
+cd cloud-workers && go run ./cmd/initlocal && go run ./cmd/worker
+# another terminal:
+python3 scripts/enqueue_cloud_jobs.py --count 8
 ~~~
 
 ## Build log
