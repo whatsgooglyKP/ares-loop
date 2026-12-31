@@ -108,10 +108,10 @@
         },
         {
           "evidence_file": "README.md",
-          "evidence_quote": "Claim verifier, 139 cases (17 real + 122 fabricated/invalid)",
-          "name": "Claim verifier cases in the first measured snapshot",
-          "unit": "cases",
-          "value": 139,
+          "evidence_quote": "precision 1.0, recall 1.0, accuracy 1.0",
+          "name": "Claim verifier precision on the first measured snapshot",
+          "unit": "",
+          "value": 1.0,
           "verified": true
         }
       ],
@@ -154,6 +154,22 @@
           "name": "Central Florida Census tracts compared",
           "unit": "tracts",
           "value": 490,
+          "verified": true
+        },
+        {
+          "evidence_file": "MODEL_CARD.md",
+          "evidence_quote": "| MAE (percentage points) | 5.5826 | 8.2076 |",
+          "name": "SNAP-gap ridge model MAE, out-of-fold (percentage points)",
+          "unit": "pp",
+          "value": 5.5826,
+          "verified": true
+        },
+        {
+          "evidence_file": "MODEL_CARD.md",
+          "evidence_quote": "| R² (pooled OOF) | 0.5033 | -0.0051 |",
+          "name": "Ridge pooled out-of-fold R^2",
+          "unit": "R^2",
+          "value": 0.5033,
           "verified": true
         }
       ],
@@ -290,14 +306,6 @@
           "unit": "tests",
           "value": 30,
           "verified": true
-        },
-        {
-          "evidence_file": "README.md",
-          "evidence_quote": "6 Rovo actions, risk policy, Command Center, issue panel, release readiness, hardening",
-          "name": "Rovo agent actions",
-          "unit": "actions",
-          "value": 6,
-          "verified": true
         }
       ],
       "name": "Blast Radius",
@@ -338,24 +346,7 @@
       ],
       "live_url": null,
       "local_path": "date-safety-vibe-checker",
-      "metrics": [
-        {
-          "evidence_file": "README.md",
-          "evidence_quote": "20 requests per minute on `/api/*`.",
-          "name": "Per-IP API rate limit",
-          "unit": "requests per minute",
-          "value": 20,
-          "verified": true
-        },
-        {
-          "evidence_file": "README.md",
-          "evidence_quote": "`/api/scan` and `/api/report` return HTTP 501",
-          "name": "Unbuilt scan and report endpoints",
-          "unit": "HTTP",
-          "value": 501,
-          "verified": true
-        }
-      ],
+      "metrics": [],
       "name": "Date Safety Vibe Checker",
       "problem": "Someone meeting a person for the first time may want a no-sign-in way to review that person's public social profiles.",
       "project_id": "date-safety-vibe-checker",
@@ -505,26 +496,18 @@
       "metrics": [
         {
           "evidence_file": "README.md",
-          "evidence_quote": "On the $2,450 demo dress, Smart Checkout computes the benefits in code",
-          "name": "Demo dress price used by Smart Checkout",
-          "unit": "USD",
-          "value": 2450,
+          "evidence_quote": "`npm test` (25/25)",
+          "name": "Unit tests passed",
+          "unit": "tests",
+          "value": 25,
           "verified": true
         },
         {
           "evidence_file": "README.md",
-          "evidence_quote": "**10,000 airline miles** (9,800 + 200 promo)",
-          "name": "Computed airline miles on the demo Visa option",
-          "unit": "miles",
-          "value": 10000,
-          "verified": true
-        },
-        {
-          "evidence_file": "README.md",
-          "evidence_quote": "**$500.00 cash back**",
-          "name": "Computed cash back on the demo Mastercard option",
-          "unit": "USD",
-          "value": 500,
+          "evidence_quote": "F1 **0.766**",
+          "name": "Hand-labeled scenario eval F1",
+          "unit": "F1",
+          "value": 0.766,
           "verified": true
         }
       ],
@@ -617,22 +600,6 @@
       "live_url": "https://roadguard-hybrid.web.app",
       "local_path": "roadguard-hybrid",
       "metrics": [
-        {
-          "evidence_file": "README.md",
-          "evidence_quote": "`minSdk` is 26, required by `firebase-ai-ondevice`.",
-          "name": "Android minSdk",
-          "unit": "",
-          "value": 26,
-          "verified": true
-        },
-        {
-          "evidence_file": "README.md",
-          "evidence_quote": "`confidence_escalation_threshold = 0.6`, `auto_escalate_min_severity = 4`",
-          "name": "Confidence escalation threshold",
-          "unit": "",
-          "value": 0.6,
-          "verified": true
-        },
         {
           "evidence_file": "README.md",
           "evidence_quote": "| Web Vitest | **35 / 35** tests passed (`pii`, `geo` pre-grouping, `costModel`, `workOrderFormat`, triage/passability guardrails) |",

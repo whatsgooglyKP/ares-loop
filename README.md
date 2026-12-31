@@ -109,7 +109,8 @@ python -m pytest -q
   Bowl 2027, RoadGuard Hybrid, Keyring for PayPal, The AIFA American Infrastructure Fixing Agent,
   Beacon Neighborhood Action Desk, and GemmaJudges (**Hackathon**); Gemma PII Shield, ares-loop, and
   Date Safety Vibe Checker (**Personal**); and the PyTorch CIFAR-10 Image Classifier (**Student**,
-  Udacity M.S. in AI coursework). 305 HackShells and GemmaJudges have no numeric metric claimed.
+  Udacity M.S. in AI coursework). 305 HackShells, GemmaJudges, and Date Safety Vibe Checker have no
+  numeric metric claimed.
 - Exclusion guard: the registry raises `ValueError` (an `ExclusionError`) if `ple-harness`, `UdaPlay`,
   `Marketeq`, `SAS`, `kevinpinard.studio`, `EasyApplier`, `ApplyAgent`, or a known fork appears anywhere
   in a card. Resume selections and submission drafts are scanned too.
