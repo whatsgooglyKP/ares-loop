@@ -81,6 +81,10 @@ def test_compute_funnel_diagnostic_segments_by_arm_location_track_and_ats() -> N
     md = render_funnel_markdown(report)
     assert "Funnel-Break Diagnostic" in md
     assert "B_local_embeddings" in md
+    assert report.totals["human_screen_rate_status"] == "measured"
+    assert report.totals["human_screen_rate_pct"] == 50.0
+    assert "50.0%" in md
+    assert "Too early" not in report.primary_bottleneck
 
 
 def test_cli_funnel_writes_json_and_markdown(tmp_path: Path) -> None:
@@ -100,4 +104,53 @@ def test_cli_funnel_writes_json_and_markdown(tmp_path: Path) -> None:
     data = json.loads((out_dir / "funnel_diagnostic.json").read_text(encoding="utf-8"))
     assert data["totals"]["submitted"] == 1
     assert data["totals"]["rejections"] == 1
+    assert data["totals"]["human_screens"] == 0
+    assert data["totals"]["human_screen_rate_pct"] is None
+    assert data["totals"]["human_screen_rate_status"] == "too_early"
+    assert data["primary_bottleneck"] == "Too early: no human screens yet"
+    md = (out_dir / "funnel_diagnostic.md").read_text(encoding="utf-8")
+    assert "Human Screens:** 0 (too early)" in md
+    assert "Stage 2->4" not in md
     assert (out_dir / "funnel_diagnostic.md").exists()
+
+
+def test_zero_human_screens_is_too_early_even_when_clicks_landed() -> None:
+    jobs = [
+        {
+            "job_id": "j010",
+            "status": "Applied",
+            "ab_arm": "A_regex",
+            "submitted_at": "2026-12-23T12:00:00Z",
+        }
+    ]
+    clicks = [{"job_id": "j010", "clicked_at": "2026-12-23T14:00:00Z"}]
+    report = compute_funnel_diagnostic(jobs, [], clicks)
+    assert report.totals["submitted"] == 1
+    assert report.totals["human_click_jobs"] == 1
+    assert report.totals["human_screens"] == 0
+    assert report.totals["auto_assessments"] == 0
+    assert report.totals["rejections"] == 0
+    assert report.totals["human_screen_rate_pct"] is None
+    assert report.totals["human_screen_rate_status"] == "too_early"
+    assert report.primary_bottleneck == "Too early: no human screens yet"
+    md = render_funnel_markdown(report)
+    assert "**Submitted:** 1" in md
+    assert "**Human Screens:** 0 (too early)" in md
+    assert "0.0%" not in md.split("Human Screens:**", 1)[1].splitlines()[0]
+    assert "Recruiter review to human screen" not in md
+
+
+def test_human_screen_rate_and_bottleneck_resume_after_first_screen() -> None:
+    jobs = [
+        {"job_id": "j020", "status": "Applied", "submitted_at": "2026-12-23T12:00:00Z"},
+        {"job_id": "j021", "status": "Applied", "submitted_at": "2026-12-23T12:00:00Z"},
+    ]
+    tracker = [{"tracked_demo_id": "j020", "stage": "human_screen"}]
+    report = compute_funnel_diagnostic(jobs, tracker, [])
+    assert report.totals["human_screens"] == 1
+    assert report.totals["human_screen_rate_pct"] == 50.0
+    assert report.totals["human_screen_rate_status"] == "measured"
+    assert report.primary_bottleneck.startswith("Active funnel:")
+    assert "50.0%" in report.primary_bottleneck
+    md = render_funnel_markdown(report)
+    assert "**Human Screens:** 1 (50.0%)" in md

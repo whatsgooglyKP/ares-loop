@@ -10,6 +10,7 @@ from pathlib import Path
 from .eval_harness import run_eval
 from .funnel_diagnostic import (
     compute_funnel_diagnostic,
+    format_human_screen_rate,
     load_json_entries,
     render_funnel_markdown,
 )
@@ -224,7 +225,8 @@ def cmd_funnel(args: argparse.Namespace) -> int:
     print(
         f"funnel: submitted={t['submitted']} click_jobs={t['human_click_jobs']} "
         f"scanner_filtered={report.scanner_clicks_filtered} auto_oa={t['auto_assessments']} "
-        f"human_screens={t['human_screens']} rejections={t['rejections']}"
+        f"human_screens={t['human_screens']} rejections={t['rejections']} "
+        f"human_screen_rate={format_human_screen_rate(t)}"
     )
     return 0
 

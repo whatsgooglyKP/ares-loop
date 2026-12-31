@@ -28,6 +28,7 @@ All times are America/New_York (ET).
 | Dec 31 | Ares Secure Store started as an in-progress optional PostgreSQL extension | this branch; README section "Ares Secure Store" |
 | Dec 31 | Ares Cloud Workers started as an in-progress local SQS/S3 Go worker pool | `69fd440`; README section "Ares Cloud Workers" |
 | Dec 31 | Secure Store default import switched to the real registry; verified cards expanded to 14 | follow-up branch; `store verify` |
+| Dec 31 | Funnel diagnostic marks a zero human-screen rate as too early | `funnel_diagnostic.py` |
 
 ---
 
@@ -341,6 +342,12 @@ All times are America/New_York (ET).
 ### 31. Registry expanded from 7 to 14 verified cards
 - **What we changed:** Added ares-loop, RoadGuard Hybrid, Keyring for PayPal, The AIFA American Infrastructure Fixing Agent (`spotinsight-ai-knighthacks`), Beacon Neighborhood Action Desk (`BEACON-FAAB.v3`), GemmaJudges, and Date Safety Vibe Checker. Added the Hackathon category. Marked StarPulse QNX, Blast Radius, BEACON+ NYC, 305 HackShells, and NFL Big Data Bowl 2027 as Hackathon in both seed and registry JSON. Gemma PII Shield stayed Personal. CIFAR-10 stayed Student. Skipped the unfinished Global Build Innovation Challenge, safety-net-switchboard (judging still active), forks, and auto-shop repos.
 - **Why:** Kevin asked for 14 real verified cards, with Hackathon labels following his Devpost list.
+
+## December 31, 2026 — Funnel diagnostic: too early for a human-screen rate
+
+### 32. Do not call a 0% human-screen rate while no screens exist
+- **What we changed:** While total `human_screens == 0`, the funnel diagnostic reports the human screen rate as too early instead of 0.0%, and the bottleneck reads `Too early: no human screens yet`. JSON keeps `human_screen_rate_pct: null` and `human_screen_rate_status: "too_early"`. Raw counts stay visible. After the first human screen, the real rate and the normal bottleneck text return. No age or holiday rule was added.
+- **Why:** A zero screen count is not yet a measured recruiter-review failure.
 
 ---
 
