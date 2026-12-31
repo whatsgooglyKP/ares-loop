@@ -293,27 +293,43 @@ def cmd_store(args: argparse.Namespace) -> int:
         if action == "import":
             store.migrate()
             if args.synthetic:
+                if args.from_sqlite or args.from_json:
+                    raise SystemExit("--synthetic cannot be combined with --from-sqlite or --from-json")
                 sqlite_path = Path(args.sqlite_out) if args.sqlite_out else None
                 result = store.import_synthetic(args.count, token, sqlite_path=sqlite_path)
+                result["note"] = "synthetic records are test-only"
                 print(json.dumps(result))
                 return 0
-            if args.from_sqlite:
-                count = store.import_from_sqlite(Path(args.from_sqlite), token)
-                print(json.dumps({"imported": count, "source": args.from_sqlite}))
-                return 0
-            if args.from_json:
-                count = store.import_from_json(Path(args.from_json), token)
-                print(json.dumps({"imported": count, "source": args.from_json}))
-                return 0
-            raise SystemExit("pass --synthetic, --from-sqlite, or --from-json")
+            result = store.import_real_registry(
+                token,
+                from_sqlite=args.from_sqlite,
+                from_json=args.from_json,
+            )
+            print(json.dumps(result, indent=2))
+            return 0
         if action == "parity":
-            if args.from_sqlite:
-                report = store.parity_with_sqlite(Path(args.from_sqlite), token)
-            elif args.from_json:
-                report = store.parity_with_json(Path(args.from_json), token)
-            else:
-                raise SystemExit("pass --from-sqlite or --from-json")
+            report = store.parity_with_real_source(
+                token,
+                from_sqlite=args.from_sqlite,
+                from_json=args.from_json,
+            )
             print(json.dumps(report, indent=2))
+            return 0 if report["match"] else 1
+        if action == "verify":
+            report = store.verify_real_source(
+                token,
+                from_sqlite=args.from_sqlite,
+                from_json=args.from_json,
+            )
+            print(f"source: {report['source']['kind']} {report['source']['path']} ({report['source']['role']})")
+            print(f"source_count={report['source_count']} postgres_count={report['postgres_count']}")
+            print("source projects:")
+            for item in report["source_projects"]:
+                print(f"  {item['project_id']} | {item['name']}")
+            print("postgres projects:")
+            for item in report["postgres_projects"]:
+                print(f"  {item['project_id']} | {item['name']}")
+            print("match:" , "yes" if report["match"] else "no")
             return 0 if report["match"] else 1
         if action == "list":
             cards = store.list_projects(token)
@@ -352,6 +368,9 @@ def cmd_store(args: argparse.Namespace) -> int:
     except AuthError as exc:
         print(f"access denied: {exc}")
         return 3
+    except (FileNotFoundError, ValueError) as exc:
+        print(str(exc))
+        return 1
     finally:
         store.close()
 
@@ -500,16 +519,33 @@ def build_parser() -> argparse.ArgumentParser:
 
     st_sub.add_parser("logout", help="revoke the current session")
 
-    imp = st_sub.add_parser("import", help="import synthetic or original-store records into Postgres")
-    imp.add_argument("--synthetic", action="store_true", help="generate synthetic project records")
-    imp.add_argument("--count", type=int, default=25)
-    imp.add_argument("--sqlite-out", help="optional path to also write the synthetic SQLite store")
-    imp.add_argument("--from-sqlite", help="import from an existing SQLite registry")
-    imp.add_argument("--from-json", help="import from a registry JSON export")
+    imp = st_sub.add_parser(
+        "import",
+        help="import real registry records into Postgres (SQLite source of truth by default)",
+    )
+    imp.add_argument(
+        "--synthetic",
+        action="store_true",
+        help="TEST ONLY: generate synthetic records for tests, CI, and benchmarks",
+    )
+    imp.add_argument("--count", type=int, default=25, help="TEST ONLY: synthetic record count")
+    imp.add_argument("--sqlite-out", help="TEST ONLY: optional path to write the synthetic SQLite store")
+    imp.add_argument("--from-sqlite", help="import from an explicit SQLite registry path")
+    imp.add_argument("--from-json", help="import from an explicit JSON registry export")
 
-    par = st_sub.add_parser("parity", help="check that Postgres matches the original store")
+    par = st_sub.add_parser(
+        "parity",
+        help="check that Postgres matches the real registry source of truth",
+    )
     par.add_argument("--from-sqlite")
     par.add_argument("--from-json")
+
+    ver = st_sub.add_parser(
+        "verify",
+        help="print real-source and Postgres counts plus project IDs and names",
+    )
+    ver.add_argument("--from-sqlite")
+    ver.add_argument("--from-json")
 
     st_sub.add_parser("list", help="list project ids (viewer or admin)")
     up = st_sub.add_parser("upsert", help="insert or update a project card (admin)")
@@ -523,7 +559,10 @@ def build_parser() -> argparse.ArgumentParser:
     rs = st_sub.add_parser("restore", help="restore a JSON backup (admin)")
     rs.add_argument("--backup", required=True)
 
-    bn = st_sub.add_parser("bench", help="report before/after query timings on the current dataset")
+    bn = st_sub.add_parser(
+        "bench",
+        help="TEST ONLY: report before/after query timings on a synthetic dataset",
+    )
     bn.add_argument("--from-sqlite", help="optional SQLite path for a side-by-side timing")
     bn.add_argument("--out", help="optional JSON path for the timing report")
 

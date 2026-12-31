@@ -79,7 +79,7 @@ def test_career_outputs_rules_and_gates(seeded, tmp_path):
         assert header.index("GitHub") < header.index("X:") < header.index("LinkedIn")
         assert scan(md) == [] and "kevinpinard.studio" not in md
         for s in j["selected_projects"]:
-            assert s["label"].startswith(("Personal project", "Student project"))
+            assert s["label"].startswith(("Personal project", "Student project", "Hackathon project"))
     labels = {s["project_id"]: s["label"] for j in summary["jobs"] for s in j["selected_projects"]}
     assert labels["udacity-pytorch-cifar10-classifier"].startswith("Student project")
 

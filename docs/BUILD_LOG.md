@@ -26,6 +26,7 @@ All times are America/New_York (ET).
 | Dec 24 | Q&A store v2.0; Stage 1–4 Funnel-Break Diagnostic; three public Kaggle Honesty Benchmark tasks and the 8-model leaderboard | `7a6c946`, `9dbd162`, `6ac3094` |
 | Dec 25 | 80-second demo published and slot-swapped across live links; Phase 3 funnel baseline; UI unslop; stealth-scanner filter deployed | `0e5992d`, `11fe149`; Worker deploy 8:29 AM ET |
 | Dec 31 | Ares Secure Store started as an in-progress optional PostgreSQL extension | this branch; README section "Ares Secure Store" |
+| Dec 31 | Secure Store default import switched to the real SQLite registry | follow-up branch; `store verify` |
 
 ---
 
@@ -318,6 +319,15 @@ All times are America/New_York (ET).
   - Measured on 20,000 synthetic rows (median of 7): Postgres name lookup 1.917 ms before indexes (seq scan) vs 0.081 ms after (`idx_projects_name`). SQLite name lookup on the same data was 3.575 ms. A broad category+skill filter stayed around 6–8 ms because it returns thousands of rows. Full report: `evals/secure_store_timings.json`.
 - **Why:** Show Security and Databases skills on the flagship project without changing default behavior or requiring a paid cloud service.
 - **Honesty note:** Demo login passwords and DB credentials are local defaults from environment variables. No real personal data is stored.
+
+### 29. Default Secure Store import now loads the real registry
+- **What we changed:** `store import` with no source flag loads `data/project_registry.db` when that SQLite file exists. Otherwise it falls back to the already-public `data/project_registry.json` export, so no extra seed step is required. `store parity` uses the same source. `store verify` prints source and Postgres counts plus project IDs and names. `--synthetic` remains available for tests, CI, and benchmarks only. CI asserts that importing the committed JSON loads the verified cards.
+- **Privacy:** No `.db` file is committed. The SQLite registry stays gitignored.
+- **Why:** Kevin asked Secure Store to load his authentic registry records, not synthetic demo rows.
+
+### 30. Registry expanded from 7 to 14 verified cards
+- **What we changed:** Added ares-loop, RoadGuard Hybrid, Keyring for PayPal, The AIFA American Infrastructure Fixing Agent (`spotinsight-ai-knighthacks`), Beacon Neighborhood Action Desk (`BEACON-FAAB.v3`), GemmaJudges, and Date Safety Vibe Checker. Added the Hackathon category. Marked StarPulse QNX, Blast Radius, BEACON+ NYC, 305 HackShells, and NFL Big Data Bowl 2027 as Hackathon in both seed and registry JSON. Gemma PII Shield stayed Personal. CIFAR-10 stayed Student. Skipped the unfinished Global Build Innovation Challenge, safety-net-switchboard (judging still active), forks, and auto-shop repos.
+- **Why:** Kevin asked for 14 real verified cards, with Hackathon labels following his Devpost list.
 
 ---
 

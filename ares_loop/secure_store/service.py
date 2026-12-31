@@ -7,7 +7,6 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from ares_loop.registry import ProjectRegistry
 from ares_loop.schema import ProjectCard
 
 from .auth import (
@@ -28,8 +27,9 @@ from .bench import benchmark_queries
 from .config import admin_password, load_config, session_file, viewer_password
 from .connect import connect
 from .migrations import applied_versions, migrate, rollback
-from .parity import parity_json, parity_sqlite
+from .parity import compare_cards, parity_json, parity_sqlite
 from .registry import PostgresProjectRegistry
+from .source import load_source_cards, project_summaries, resolve_real_source
 from .synthetic import synthetic_cards, write_synthetic_sqlite
 
 
@@ -173,17 +173,32 @@ class SecureStore:
 
     def import_from_sqlite(self, sqlite_path: Path, session_token: str | None) -> int:
         session = self._authorize(session_token, mutate=True)
-        source = ProjectRegistry(sqlite_path)
-        try:
-            cards = source.list()
-        finally:
-            source.close()
-        return self._import_cards(cards, session, source=str(sqlite_path))
+        source = resolve_real_source(from_sqlite=sqlite_path)
+        cards = load_source_cards(source)
+        return self._import_cards(cards, session, source=str(source.path))
 
     def import_from_json(self, json_path: Path, session_token: str | None) -> int:
         session = self._authorize(session_token, mutate=True)
-        cards = ProjectRegistry.load_json(json_path)
-        return self._import_cards(cards, session, source=str(json_path))
+        source = resolve_real_source(from_json=json_path)
+        cards = load_source_cards(source)
+        return self._import_cards(cards, session, source=str(source.path))
+
+    def import_real_registry(
+        self,
+        session_token: str | None,
+        *,
+        from_sqlite: str | Path | None = None,
+        from_json: str | Path | None = None,
+    ) -> dict[str, Any]:
+        session = self._authorize(session_token, mutate=True)
+        source = resolve_real_source(from_sqlite=from_sqlite, from_json=from_json)
+        cards = load_source_cards(source)
+        imported = self._import_cards(cards, session, source=str(source.path))
+        return {
+            "imported": imported,
+            "source": source.to_dict(),
+            "projects": project_summaries(cards),
+        }
 
     def import_synthetic(
         self,
@@ -205,6 +220,44 @@ class SecureStore:
     def parity_with_json(self, json_path: Path, session_token: str | None) -> dict[str, Any]:
         self._authorize(session_token, mutate=False)
         return parity_json(json_path, self.registry)
+
+    def parity_with_real_source(
+        self,
+        session_token: str | None,
+        *,
+        from_sqlite: str | Path | None = None,
+        from_json: str | Path | None = None,
+    ) -> dict[str, Any]:
+        self._authorize(session_token, mutate=False)
+        source = resolve_real_source(from_sqlite=from_sqlite, from_json=from_json)
+        report = compare_cards(load_source_cards(source), self.registry.list())
+        report["source"] = source.to_dict()
+        report["source_count"] = report["sqlite_count"]
+        return report
+
+    def verify_real_source(
+        self,
+        session_token: str | None,
+        *,
+        from_sqlite: str | Path | None = None,
+        from_json: str | Path | None = None,
+    ) -> dict[str, Any]:
+        self._authorize(session_token, mutate=False)
+        source = resolve_real_source(from_sqlite=from_sqlite, from_json=from_json)
+        source_cards = load_source_cards(source)
+        postgres_cards = self.registry.list()
+        parity = compare_cards(source_cards, postgres_cards)
+        return {
+            "source": source.to_dict(),
+            "source_count": len(source_cards),
+            "postgres_count": len(postgres_cards),
+            "source_projects": project_summaries(source_cards),
+            "postgres_projects": project_summaries(postgres_cards),
+            "match": parity["match"],
+            "missing_in_postgres": parity["missing_in_postgres"],
+            "extra_in_postgres": parity["extra_in_postgres"],
+            "mismatched": parity["mismatched"],
+        }
 
     def list_audit(self, session_token: str | None) -> list[dict[str, Any]]:
         self._authorize(session_token, mutate=False)

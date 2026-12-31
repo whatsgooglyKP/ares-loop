@@ -48,6 +48,7 @@ def test_card_category_and_urls_validated():
     with pytest.raises(SchemaError):
         card(updated_at="yesterday")
     assert card(category="Student").category == "Student"
+    assert card(category="Hackathon").category == "Hackathon"
 
 
 def test_unknown_fields_rejected():

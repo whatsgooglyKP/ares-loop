@@ -13,7 +13,7 @@ SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS projects (
     project_id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
-    category TEXT NOT NULL CHECK (category IN ('Personal', 'Student')),
+    category TEXT NOT NULL CHECK (category IN ('Personal', 'Student', 'Hackathon')),
     card_json TEXT NOT NULL
 );
 """
@@ -27,6 +27,30 @@ class ProjectRegistry:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(self.db_path))
         self.conn.executescript(SCHEMA_SQL)
+        self._ensure_hackathon_category()
+
+    def _ensure_hackathon_category(self) -> None:
+        """Widen the category CHECK on databases created before Hackathon existed."""
+        row = self.conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'projects'"
+        ).fetchone()
+        if row is None or "Hackathon" in (row[0] or ""):
+            return
+        self.conn.executescript(
+            """
+            CREATE TABLE projects_new (
+                project_id TEXT PRIMARY KEY,
+                name TEXT NOT NULL,
+                category TEXT NOT NULL CHECK (category IN ('Personal', 'Student', 'Hackathon')),
+                card_json TEXT NOT NULL
+            );
+            INSERT INTO projects_new (project_id, name, category, card_json)
+            SELECT project_id, name, category, card_json FROM projects;
+            DROP TABLE projects;
+            ALTER TABLE projects_new RENAME TO projects;
+            """
+        )
+        self.conn.commit()
 
     # -- lifecycle -----------------------------------------------------
     def close(self) -> None:
