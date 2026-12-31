@@ -25,7 +25,40 @@ build next.
 - **Evaluation harness** (`ares_loop/eval_harness.py`): claim-verifier precision/recall, project-to-JD
   matching vs a naive static ordering, latency, and reproducibility.
 
-The runtime has **zero third-party dependencies** (Python 3.11+ standard library only).
+The runtime has **zero third-party dependencies** (Python 3.11+ standard library only). An optional PostgreSQL extra is described below.
+
+## Ares Secure Store (in-progress extension)
+
+Optional local PostgreSQL storage beside the existing SQLite registry and JSON exports. Default commands still use SQLite/JSON and do not import a database driver. Postgres is used only when `ARES_STORE=postgres` or `ARES_DATABASE_URL` is set.
+
+```bash
+pip install 'ares-loop[postgres]'   # optional extra; core install stays dependency-free
+
+# Local defaults: host 127.0.0.1, port 5432, db ares_loop, user ares, password ares
+export ARES_STORE=postgres
+export ARES_PG_HOST=127.0.0.1
+export ARES_PG_DB=ares_loop
+export ARES_PG_USER=ares
+export ARES_PG_PASSWORD=ares
+# Override demo login passwords if you want; defaults are local-only
+export ARES_ADMIN_PASSWORD=local-admin-only
+export ARES_VIEWER_PASSWORD=local-viewer-only
+
+python -m ares_loop.cli store migrate
+python -m ares_loop.cli store login --username admin --password "$ARES_ADMIN_PASSWORD"
+python -m ares_loop.cli store import --synthetic --count 200 --sqlite-out out/synthetic.db
+python -m ares_loop.cli store parity --from-sqlite out/synthetic.db
+python -m ares_loop.cli store bench --from-sqlite out/synthetic.db --out evals/secure_store_timings.json
+python -m ares_loop.cli store backup --out backups/ares-store.json
+python -m ares_loop.cli store serve --host 127.0.0.1 --port 8080
+```
+
+- Versioned migrations live in `ares_loop/secure_store/sql/` and can be rolled back one step at a time.
+- Import loads **synthetic** records only in the documented demo path. Do not import real personal data.
+- Roles: `admin` can mutate, back up, and restore; `viewer` can read projects and the audit log. Mutations without a valid session are denied.
+- Login creates a server-side session. The CLI stores the session token under `out/` (gitignored). The HTTP API uses an HttpOnly cookie.
+- The audit log is append-only; UPDATE and DELETE are rejected by a trigger.
+- Tests that need Postgres skip cleanly when the driver or server is missing. CI starts a local Postgres 16 service.
 
 ## Architecture
 
@@ -134,6 +167,7 @@ which can still be noisy; see "Gap Detector keyword rules" below.
 
 ~~~
 ares_loop/        schema, exclusions, registry, verifier, skills, seed, workflows, eval harness, CLI
+ares_loop/secure_store/  optional PostgreSQL backend, migrations, auth, audit, backup (in-progress)
 data/             seed metadata, 12 target postings, registry JSON export
 evals/            relevance labels, eval_report.json, EVAL_SUMMARY.md
 tests/            pytest suite

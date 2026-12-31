@@ -1,0 +1,21 @@
+{
+  "query": "projects WHERE name = 'Synthetic Project 15000' (point lookup)",
+  "lookup_name": "Synthetic Project 15000",
+  "dataset_size": 20000,
+  "repeats": 7,
+  "postgres_before_indexes_ms": 1.917,
+  "postgres_after_indexes_ms": 0.081,
+  "postgres_before_plan": [
+    "Seq Scan on projects  (cost=0.00..2473.00 rows=1 width=36)",
+    "  Filter: (name = 'Synthetic Project 15000'::text)"
+  ],
+  "postgres_after_plan": [
+    "Index Scan using idx_projects_name on projects  (cost=0.29..8.30 rows=1 width=36)",
+    "  Index Cond: (name = 'Synthetic Project 15000'::text)"
+  ],
+  "filter_query": "projects WHERE category = 'Student' AND skills contains 'SQL'",
+  "filter_before_indexes_ms": 6.466,
+  "filter_after_indexes_ms": 8.15,
+  "sqlite_ms": 3.575,
+  "note": "Median wall time over 7 runs. The point lookup is the before/after index comparison. The category+skill filter is reported separately because it returns many rows."
+}

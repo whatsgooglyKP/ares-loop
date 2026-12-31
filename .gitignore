@@ -6,6 +6,9 @@ __pycache__/
 out/
 data/*.db
 site/
+backups/
+*.dump
+.ares_session.json
 
 # Local credentials, tokens, and environment files
 .env*
