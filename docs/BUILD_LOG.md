@@ -25,6 +25,7 @@ All times are America/New_York (ET).
 | Dec 23 | Verified-skill evidence expanded to four tiers; `Amazon (DMO1)` → `Amazon`; ask-once Q&A store; funnel-break diagnostic requested | `97eb257`, `bdd80e4` |
 | Dec 24 | Q&A store v2.0; Stage 1–4 Funnel-Break Diagnostic; three public Kaggle Honesty Benchmark tasks and the 8-model leaderboard | `7a6c946`, `9dbd162`, `6ac3094` |
 | Dec 25 | 80-second demo published and slot-swapped across live links; Phase 3 funnel baseline; UI unslop; stealth-scanner filter deployed | `0e5992d`, `11fe149`; Worker deploy 8:29 AM ET |
+| Dec 31 | Ares Secure Store started as an in-progress optional PostgreSQL extension | this branch; README section "Ares Secure Store" |
 
 ---
 
@@ -298,6 +299,25 @@ All times are America/New_York (ET).
   - Excluded auto-shop testing repos: **1**. Two other private AutoShops.com app repos are not testing copies, so the testing-repo rule does not exclude them; they are flagged for Kevin to confirm.
   - Publish gate: **10 `hold_active_judging`**, **50 `ok_to_publish`**, **1 excluded**. Holds include StarPulse QNX (QNX Global Hackathon judging runs Jan 15–29, 2027), Blast Radius (Codegeist 2026 judging runs Jan 5 – Feb 3, 2027), the NFL Big Data Bowl 2027 repo (judging Jan 7–25, 2027), and Safety Net Switchboard (Open Agentic Web Challenge judging runs Jan 11–18, 2027). Those four are already public; the hold means no post-deadline pushes while judging is open. Two private hackathon repos are held because their judging end could not be verified (`unknown`).
 - **Why:** Recruiters should only be sent repo links they can open, while skill verification can still use private work. Hackathon repos stay unpublished, and unpushed after the deadline, until judging ends.
+
+---
+
+## December 31, 2026 — Ares Secure Store (in-progress extension)
+
+### 28. Optional PostgreSQL store beside SQLite
+- **Status:** In-progress extension. Not a replacement for the default SQLite/JSON registry.
+- **What we tried:** Keep the zero-dependency core unchanged, and add a local PostgreSQL backend only when it is configured.
+- **What we changed:**
+  - Optional extra `ares-loop[postgres]` (`psycopg`). Core `dependencies` stay empty.
+  - Versioned SQL migrations with rollback, plus indexes on category, name, skills, updated_at, and `card_json`.
+  - Synthetic import path and a parity check against the original SQLite or JSON store.
+  - `admin` and `viewer` roles, PBKDF2 password hashes, server-side sessions, CLI login, and a small cookie-session HTTP API.
+  - Viewer mutations are denied. Changes append to an audit log that a trigger keeps append-only.
+  - JSON backup and restore commands.
+  - Tests cover migration apply/rollback, import parity, viewer denial, and audit-log writes. Postgres tests skip cleanly when the driver or server is missing. CI starts Postgres 16.
+  - Measured on 20,000 synthetic rows (median of 7): Postgres name lookup 1.917 ms before indexes (seq scan) vs 0.081 ms after (`idx_projects_name`). SQLite name lookup on the same data was 3.575 ms. A broad category+skill filter stayed around 6–8 ms because it returns thousands of rows. Full report: `evals/secure_store_timings.json`.
+- **Why:** Show Security and Databases skills on the flagship project without changing default behavior or requiring a paid cloud service.
+- **Honesty note:** Demo login passwords and DB credentials are local defaults from environment variables. No real personal data is stored.
 
 ---
 

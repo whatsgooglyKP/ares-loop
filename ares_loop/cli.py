@@ -1,4 +1,4 @@
-"""Command-line interface: seed, ship, career, eval, pages, qa-check, qa-answer, funnel, check-links."""
+"""Command-line interface: seed, ship, career, eval, pages, qa-check, qa-answer, funnel, check-links, store."""
 
 from __future__ import annotations
 
@@ -229,6 +229,133 @@ def cmd_funnel(args: argparse.Namespace) -> int:
     return 0
 
 
+def _open_secure_store():
+    from .secure_store.config import postgres_requested
+    from .secure_store.connect import postgres_driver_available
+    from .secure_store.service import SecureStore
+
+    if not postgres_driver_available():
+        raise SystemExit("PostgreSQL extra is not installed. Run: pip install 'ares-loop[postgres]'")
+    if not postgres_requested():
+        raise SystemExit(
+            "PostgreSQL is not configured. Set ARES_STORE=postgres or ARES_DATABASE_URL. "
+            "Default SQLite/JSON storage is unchanged."
+        )
+    store = SecureStore()
+    return store
+
+
+def cmd_store(args: argparse.Namespace) -> int:
+    from .schema import ProjectCard
+    from .secure_store.auth import AuthError, load_session_file
+    from .secure_store.config import session_file
+
+    action = args.store_command
+    if action == "serve":
+        store = _open_secure_store()
+        store.migrate()
+        from .secure_store.http_api import make_server
+
+        host = args.host
+        port = args.port
+        server = make_server(store, host=host, port=port)
+        print(f"Ares Secure Store listening on http://{host}:{port}")
+        try:
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("stopped")
+        finally:
+            server.server_close()
+            store.close()
+        return 0
+
+    store = _open_secure_store()
+    try:
+        if action == "migrate":
+            applied = store.migrate()
+            print(json.dumps({"applied": applied, "versions": store.applied_versions()}))
+            return 0
+        if action == "rollback":
+            rolled = store.rollback(steps=args.steps)
+            print(json.dumps({"rolled_back": rolled, "versions": store.applied_versions()}))
+            return 0
+        if action == "login":
+            token = store.login(args.username, args.password, persist=True)
+            session = store.resolve_session(token)
+            print(json.dumps({"username": session["username"], "role": session["role"]}))
+            return 0
+        if action == "logout":
+            store.logout(load_session_file(session_file()))
+            print("logged out")
+            return 0
+
+        token = load_session_file(session_file())
+        if action == "import":
+            store.migrate()
+            if args.synthetic:
+                sqlite_path = Path(args.sqlite_out) if args.sqlite_out else None
+                result = store.import_synthetic(args.count, token, sqlite_path=sqlite_path)
+                print(json.dumps(result))
+                return 0
+            if args.from_sqlite:
+                count = store.import_from_sqlite(Path(args.from_sqlite), token)
+                print(json.dumps({"imported": count, "source": args.from_sqlite}))
+                return 0
+            if args.from_json:
+                count = store.import_from_json(Path(args.from_json), token)
+                print(json.dumps({"imported": count, "source": args.from_json}))
+                return 0
+            raise SystemExit("pass --synthetic, --from-sqlite, or --from-json")
+        if action == "parity":
+            if args.from_sqlite:
+                report = store.parity_with_sqlite(Path(args.from_sqlite), token)
+            elif args.from_json:
+                report = store.parity_with_json(Path(args.from_json), token)
+            else:
+                raise SystemExit("pass --from-sqlite or --from-json")
+            print(json.dumps(report, indent=2))
+            return 0 if report["match"] else 1
+        if action == "list":
+            cards = store.list_projects(token)
+            print(json.dumps({"count": len(cards), "project_ids": [c.project_id for c in cards]}))
+            return 0
+        if action == "upsert":
+            card = ProjectCard.from_dict(json.loads(Path(args.card).read_text(encoding="utf-8")))
+            store.upsert_project(card, token)
+            print(json.dumps({"upserted": card.project_id}))
+            return 0
+        if action == "delete":
+            deleted = store.delete_project(args.project_id, token)
+            print(json.dumps({"deleted": deleted, "project_id": args.project_id}))
+            return 0 if deleted else 1
+        if action == "audit":
+            print(json.dumps({"entries": store.list_audit(token)}, indent=2, default=str))
+            return 0
+        if action == "backup":
+            path = store.backup(Path(args.out), token)
+            print(json.dumps({"backup": str(path)}))
+            return 0
+        if action == "restore":
+            result = store.restore(Path(args.backup), token)
+            print(json.dumps(result))
+            return 0
+        if action == "bench":
+            sqlite_path = Path(args.from_sqlite) if args.from_sqlite else None
+            report = store.benchmark_queries(token, sqlite_path=sqlite_path)
+            if args.out:
+                out = Path(args.out)
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+            print(json.dumps(report, indent=2))
+            return 0
+        raise SystemExit(f"unknown store command {action}")
+    except AuthError as exc:
+        print(f"access denied: {exc}")
+        return 3
+    finally:
+        store.close()
+
+
 def cmd_check_links(args: argparse.Namespace) -> int:
     root = Path(args.root)
     linked = collect_linked_repo_urls(root)
@@ -359,6 +486,52 @@ def build_parser() -> argparse.ArgumentParser:
     cl.add_argument("--timeout", type=float, default=20.0)
     cl.add_argument("--out", help="optional path to write the JSON report")
     cl.set_defaults(func=cmd_check_links)
+
+    st = sub.add_parser("store", help="optional PostgreSQL Secure Store (in-progress extension)")
+    st_sub = st.add_subparsers(dest="store_command", required=True)
+
+    st_sub.add_parser("migrate", help="apply versioned PostgreSQL migrations")
+    rb = st_sub.add_parser("rollback", help="roll back the latest migration(s)")
+    rb.add_argument("--steps", type=int, default=1)
+
+    lg = st_sub.add_parser("login", help="create a server-side session")
+    lg.add_argument("--username", required=True)
+    lg.add_argument("--password", required=True)
+
+    st_sub.add_parser("logout", help="revoke the current session")
+
+    imp = st_sub.add_parser("import", help="import synthetic or original-store records into Postgres")
+    imp.add_argument("--synthetic", action="store_true", help="generate synthetic project records")
+    imp.add_argument("--count", type=int, default=25)
+    imp.add_argument("--sqlite-out", help="optional path to also write the synthetic SQLite store")
+    imp.add_argument("--from-sqlite", help="import from an existing SQLite registry")
+    imp.add_argument("--from-json", help="import from a registry JSON export")
+
+    par = st_sub.add_parser("parity", help="check that Postgres matches the original store")
+    par.add_argument("--from-sqlite")
+    par.add_argument("--from-json")
+
+    st_sub.add_parser("list", help="list project ids (viewer or admin)")
+    up = st_sub.add_parser("upsert", help="insert or update a project card (admin)")
+    up.add_argument("--card", required=True, help="project card JSON file")
+    dl = st_sub.add_parser("delete", help="delete a project (admin)")
+    dl.add_argument("--project-id", required=True)
+    st_sub.add_parser("audit", help="print the append-only audit log")
+
+    bk = st_sub.add_parser("backup", help="write a JSON backup of the Postgres store")
+    bk.add_argument("--out", required=True)
+    rs = st_sub.add_parser("restore", help="restore a JSON backup (admin)")
+    rs.add_argument("--backup", required=True)
+
+    bn = st_sub.add_parser("bench", help="report before/after query timings on the current dataset")
+    bn.add_argument("--from-sqlite", help="optional SQLite path for a side-by-side timing")
+    bn.add_argument("--out", help="optional JSON path for the timing report")
+
+    sv = st_sub.add_parser("serve", help="run the session-cookie HTTP API")
+    sv.add_argument("--host", default="127.0.0.1")
+    sv.add_argument("--port", type=int, default=8080)
+
+    st.set_defaults(func=cmd_store)
     return p
 
 
