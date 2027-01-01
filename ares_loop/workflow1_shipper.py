@@ -178,7 +178,7 @@ def build_submission_draft(card: ProjectCard) -> str:
         f"- **{m.name}:** {format(m.value, 'g')} {m.unit}".rstrip() + f" _(evidence: {m.evidence_file})_"
         for m in card.verified_metrics
     ] or ["- _No verified numeric metrics yet; do not add numbers until the claim verifier passes them._"]
-    label = "Student project" if card.category == "Student" else "Personal project"
+    label = f"{card.category} project"
     return "\n".join(
         [
             f"# {card.name}",

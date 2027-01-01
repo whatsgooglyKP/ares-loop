@@ -7,13 +7,27 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ares
+          POSTGRES_PASSWORD: ares
+          POSTGRES_DB: ares_loop_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ares -d ares_loop_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Install dev tools
-        run: python -m pip install ruff pytest
+        run: python -m pip install ruff pytest 'psycopg[binary]>=3.1'
       - name: Lint
         run: ruff check .
       - name: Syntax check
@@ -21,12 +35,18 @@ jobs:
       - name: Fetch Kevin's public flagship repos (read-only evidence clones)
         run: |
           mkdir -p clones
-          for r in starpulse-qnx gemma-pii-shield NFL-Big-Data-Bowl-2027-Combine-Testing.v1 beacon-new-york-city-plus 305HACKSHELLS-September2026 Udacity-ML-PyTorch-Image-Classifier-Project; do
+          for r in starpulse-qnx blast-radius gemma-pii-shield NFL-Big-Data-Bowl-2027-Combine-Testing.v1 beacon-new-york-city-plus 305HACKSHELLS-September2026 Udacity-ML-PyTorch-Image-Classifier-Project ares-loop roadguard-hybrid keyring-paypal spotinsight-ai-knighthacks BEACON-FAAB.v3 GemmaJudges date-safety-vibe-checker; do
             git clone --quiet "https://github.com/whatsgooglyKP/$r.git" "clones/$r"
           done
       - name: Unit tests
         env:
           ARES_CLONES_DIR: ${{ github.workspace }}/clones
+          ARES_PG_HOST: 127.0.0.1
+          ARES_PG_PORT: "5432"
+          ARES_PG_DB: ares_loop_test
+          ARES_PG_TEST_DB: ares_loop_test
+          ARES_PG_USER: ares
+          ARES_PG_PASSWORD: ares
         run: python -m pytest -q
       - name: Evaluation harness
         env:
@@ -34,3 +54,16 @@ jobs:
         run: |
           python -m ares_loop.cli seed
           python -m ares_loop.cli eval
+
+  go-workers:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cloud-workers
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.23"
+      - name: Go unit tests
+        run: go test ./...

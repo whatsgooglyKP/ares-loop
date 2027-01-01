@@ -1,10 +1,10 @@
 {
-  "_comment": "Seed metadata for Kevin's six flagship repos. Every metric cites an evidence_file + verbatim evidence_quote inside the local clone; the claim verifier re-checks each one before it enters the registry. Problem/Solution text is paraphrased from each repo README without excluded terms.",
+  "_comment": "Seed metadata for Kevin's verified project cards. Every metric cites an evidence_file + verbatim evidence_quote inside the local clone; the claim verifier re-checks each one before it enters the registry. Problem/Solution text is paraphrased from each repo README without excluded terms.",
   "projects": [
     {
       "project_id": "starpulse-qnx",
       "name": "StarPulse QNX",
-      "category": "Personal",
+      "category": "Hackathon",
       "repo_dir": "starpulse-qnx",
       "repo_url": "https://github.com/whatsgooglyKP/starpulse-qnx",
       "live_url": null,
@@ -56,6 +56,59 @@
           "unit": "ms",
           "evidence_file": "README.md",
           "evidence_quote": "median **122–221 ms** per recording"
+        }
+      ]
+    },
+    {
+      "project_id": "blast-radius",
+      "name": "Blast Radius",
+      "category": "Hackathon",
+      "repo_dir": "blast-radius",
+      "repo_url": "https://github.com/whatsgooglyKP/blast-radius",
+      "live_url": null,
+      "video_url": "https://www.youtube.com/watch?v=ALS4nHTkDzg",
+      "problem": "A pull request diff shows what changed, not what it touches across blockers, past incidents, engineering decisions, reviewers, and company goals.",
+      "solution": "Built two Atlassian Forge apps (a Bitbucket PR risk panel and informational merge check plus a Jira/Confluence Context app with Command Center, issue panel, weekly Confluence risk digest, and a 6-action Rovo agent) connected via shared-secret webtriggers.",
+      "tech_stack": [
+        "JavaScript",
+        "Node.js",
+        "Atlassian Forge",
+        "UI Kit",
+        "Rovo Agent",
+        "Bitbucket REST API",
+        "Confluence REST API",
+        "GitHub Actions"
+      ],
+      "skills": [
+        "JavaScript",
+        "Node.js",
+        "AI Agents",
+        "Developer Tools",
+        "REST APIs",
+        "Atlassian Forge",
+        "CI/CD",
+        "Unit Testing"
+      ],
+      "domains": [
+        "devtools",
+        "ai-agents",
+        "backend",
+        "enterprise"
+      ],
+      "metrics": [
+        {
+          "name": "Context app (jira-rovo) unit tests",
+          "value": 63,
+          "unit": "tests",
+          "evidence_file": "README.md",
+          "evidence_quote": "cd apps/jira-rovo && npm test      # 63 tests: goals, reviewers, PR lookup, 6 Rovo actions, risk policy, Command Center, issue panel, release readiness, hardening"
+        },
+        {
+          "name": "PR app (bitbucket-pr) unit tests",
+          "value": 30,
+          "unit": "tests",
+          "evidence_file": "README.md",
+          "evidence_quote": "cd apps/bitbucket-pr && npm test   # 30 tests: PR risk scoring, risk breakdown, copyable review brief, CODEOWNERS, Jira key filtering, reviewers, connection code, settings"
         }
       ]
     },
@@ -134,7 +187,7 @@
     {
       "project_id": "nfl-big-data-bowl-2027",
       "name": "NFL Big Data Bowl 2027 - Combine Testing",
-      "category": "Personal",
+      "category": "Hackathon",
       "repo_dir": "NFL-Big-Data-Bowl-2027-Combine-Testing.v1",
       "repo_url": "https://github.com/whatsgooglyKP/NFL-Big-Data-Bowl-2027-Combine-Testing.v1",
       "live_url": null,
@@ -186,7 +239,7 @@
     {
       "project_id": "beacon-new-york-city-plus",
       "name": "BEACON+ NYC",
-      "category": "Personal",
+      "category": "Hackathon",
       "repo_dir": "beacon-new-york-city-plus",
       "repo_url": "https://github.com/whatsgooglyKP/beacon-new-york-city-plus",
       "live_url": "https://beacon-new-york-city-plus.onrender.com",
@@ -262,7 +315,7 @@
     {
       "project_id": "305hackshells-empowher",
       "name": "305 HackShells EmpowHER - Miami-Dade Single Mother Financial Stability Agent",
-      "category": "Personal",
+      "category": "Hackathon",
       "repo_dir": "305HACKSHELLS-September2026",
       "repo_url": "https://github.com/whatsgooglyKP/305HACKSHELLS-September2026",
       "live_url": null,
@@ -340,6 +393,298 @@
           "evidence_quote": "**Best validation accuracy:** **88.98%** at epoch 30"
         }
       ]
+    },
+    {
+      "project_id": "ares-loop",
+      "name": "ares-loop",
+      "category": "Personal",
+      "repo_dir": "ares-loop",
+      "repo_url": "https://github.com/whatsgooglyKP/ares-loop",
+      "live_url": "https://whatsgooglykp.github.io/ares-loop/",
+      "video_url": "https://youtu.be/oME53gyZSi8",
+      "problem": "Finished hackathon builds need verified project cards, tailored career outputs, and a deterministic check that resume claims match repository evidence.",
+      "solution": "Built a closed-loop two-workflow agent that ships verified project cards, ranks them against job postings, and stops at human approval gates before any submission.",
+      "tech_stack": [
+        "Python",
+        "SQLite",
+        "HTML",
+        "GitHub Actions"
+      ],
+      "skills": [
+        "Python",
+        "SQLite",
+        "Testing",
+        "CI/CD",
+        "Technical writing"
+      ],
+      "domains": [
+        "agents",
+        "devtools",
+        "career"
+      ],
+      "metrics": [
+        {
+          "name": "Local Claim-Verifier Gate evals passed",
+          "value": 165,
+          "unit": "",
+          "evidence_file": "README.md",
+          "evidence_quote": "165/165 local Claim-Verifier Gate evals"
+        },
+        {
+          "name": "Claim verifier precision on the first measured snapshot",
+          "value": 1.0,
+          "unit": "",
+          "evidence_file": "README.md",
+          "evidence_quote": "precision 1.0, recall 1.0, accuracy 1.0"
+        }
+      ]
+    },
+    {
+      "project_id": "roadguard-hybrid",
+      "name": "RoadGuard Hybrid",
+      "category": "Hackathon",
+      "repo_dir": "roadguard-hybrid",
+      "repo_url": "https://github.com/whatsgooglyKP/roadguard-hybrid",
+      "live_url": "https://roadguard-hybrid.web.app",
+      "video_url": "https://youtu.be/5fUiEzwM0OM",
+      "problem": "Road hazard reports fail when cell service drops, and county operators still need a way to review, merge, and rank those reports.",
+      "solution": "Built a #BuildHybridAI Android field app and Chrome county dashboard that triage road photos on-device and escalate low-confidence or severe reports to cloud Gemini.",
+      "tech_stack": [
+        "Kotlin",
+        "Jetpack Compose",
+        "TypeScript",
+        "React",
+        "Firebase AI Logic",
+        "Gemini"
+      ],
+      "skills": [
+        "Kotlin",
+        "Android",
+        "TypeScript",
+        "React",
+        "On-device ML",
+        "Firebase"
+      ],
+      "domains": [
+        "android",
+        "civic",
+        "hackathon"
+      ],
+      "metrics": [
+        {
+          "name": "Web Vitest tests passed",
+          "value": 35,
+          "unit": "tests",
+          "evidence_file": "README.md",
+          "evidence_quote": "| Web Vitest | **35 / 35** tests passed (`pii`, `geo` pre-grouping, `costModel`, `workOrderFormat`, triage/passability guardrails) |"
+        },
+        {
+          "name": "Android unit tests passed",
+          "value": 14,
+          "unit": "tests",
+          "evidence_file": "README.md",
+          "evidence_quote": "| Android unit tests | **14 / 14** passed (`./gradlew :app:testDebugUnitTest`)"
+        }
+      ]
+    },
+    {
+      "project_id": "keyring-paypal",
+      "name": "Keyring for PayPal",
+      "category": "Hackathon",
+      "repo_dir": "keyring-paypal",
+      "repo_url": "https://github.com/whatsgooglyKP/keyring-paypal",
+      "live_url": "https://keyring-paypal.onrender.com",
+      "video_url": null,
+      "problem": "Saved cards sit in separate merchant vaults, so a shopper cannot see, lock, or revoke those copies in one place.",
+      "solution": "Built a PayPal sandbox hackathon demo that lists saved cards, locks or revokes them after confirmation, and compares checkout benefits in code.",
+      "tech_stack": [
+        "TypeScript",
+        "JavaScript",
+        "Python",
+        "PayPal Vault"
+      ],
+      "skills": [
+        "TypeScript",
+        "JavaScript",
+        "Python",
+        "REST APIs"
+      ],
+      "domains": [
+        "fintech",
+        "web",
+        "hackathon"
+      ],
+      "metrics": [
+        {
+          "name": "Unit tests passed",
+          "value": 25,
+          "unit": "tests",
+          "evidence_file": "README.md",
+          "evidence_quote": "`npm test` (25/25)"
+        },
+        {
+          "name": "Hand-labeled scenario eval F1",
+          "value": 0.766,
+          "unit": "F1",
+          "evidence_file": "README.md",
+          "evidence_quote": "F1 **0.766**"
+        }
+      ]
+    },
+    {
+      "project_id": "aifa-knighthacks",
+      "name": "The AIFA American Infrastructure Fixing Agent",
+      "category": "Hackathon",
+      "repo_dir": "spotinsight-ai-knighthacks",
+      "repo_url": "https://github.com/whatsgooglyKP/spotinsight-ai-knighthacks",
+      "live_url": null,
+      "video_url": null,
+      "problem": "SPOT robot inspection telemetry is hard to turn into a timely public-safety decision for county operators.",
+      "solution": "Built a Knight Hacks IX prototype that scores inspection faults with a gradient boosting classifier and routes the result through a multi-agent operator workflow.",
+      "tech_stack": [
+        "Python",
+        "scikit-learn",
+        "Gemini API"
+      ],
+      "skills": [
+        "Python",
+        "Machine learning",
+        "Gradient boosting",
+        "Geospatial"
+      ],
+      "domains": [
+        "ml",
+        "civic",
+        "hackathon"
+      ],
+      "metrics": [
+        {
+          "name": "Gradient boosting PR-AUC on the liability classifier",
+          "value": 0.589,
+          "unit": "PR-AUC",
+          "evidence_file": "README.md",
+          "evidence_quote": "PR-AUC (0.589 vs. 0.073 baseline)"
+        },
+        {
+          "name": "Baseline PR-AUC cited beside the classifier",
+          "value": 0.073,
+          "unit": "PR-AUC",
+          "evidence_file": "README.md",
+          "evidence_quote": "PR-AUC (0.589 vs. 0.073 baseline)"
+        }
+      ]
+    },
+    {
+      "project_id": "beacon-neighborhood-action-desk",
+      "name": "Beacon Neighborhood Action Desk",
+      "category": "Hackathon",
+      "repo_dir": "BEACON-FAAB.v3",
+      "repo_url": "https://github.com/whatsgooglyKP/BEACON-FAAB.v3",
+      "live_url": null,
+      "video_url": null,
+      "problem": "Central Florida food-access organizers need to compare Census tracts and shortlist places for local follow-up.",
+      "solution": "Built a DevFest Florida 2026 Neighborhood Action Desk that compares 490 Central Florida Census tracts with plain-English evidence cards.",
+      "tech_stack": [
+        "JavaScript",
+        "Python",
+        "HTML",
+        "CSS",
+        "Vite"
+      ],
+      "skills": [
+        "JavaScript",
+        "Python",
+        "Geospatial",
+        "Data analysis"
+      ],
+      "domains": [
+        "data-analytics",
+        "civic",
+        "hackathon"
+      ],
+      "metrics": [
+        {
+          "name": "Central Florida Census tracts compared",
+          "value": 490,
+          "unit": "tracts",
+          "evidence_file": "README.md",
+          "evidence_quote": "Helps Central Florida food-access organizers compare 490 Census tracts, inspect"
+        },
+        {
+          "name": "SNAP-gap ridge model MAE, out-of-fold (percentage points)",
+          "value": 5.5826,
+          "unit": "pp",
+          "evidence_file": "MODEL_CARD.md",
+          "evidence_quote": "| MAE (percentage points) | 5.5826 | 8.2076 |"
+        },
+        {
+          "name": "Ridge pooled out-of-fold R^2",
+          "value": 0.5033,
+          "unit": "R^2",
+          "evidence_file": "MODEL_CARD.md",
+          "evidence_quote": "| R² (pooled OOF) | 0.5033 | -0.0051 |"
+        }
+      ]
+    },
+    {
+      "project_id": "gemmajudges",
+      "name": "GemmaJudges",
+      "category": "Hackathon",
+      "repo_dir": "GemmaJudges",
+      "repo_url": "https://github.com/whatsgooglyKP/GemmaJudges",
+      "live_url": null,
+      "video_url": null,
+      "problem": "Hackathon teams need a way to pressure-test a pitch, code sample, or idea before they face real judges.",
+      "solution": "Built a 305 HackFiesta judging panel that scores presentation, code, and creativity with local Gemma models and returns structured feedback.",
+      "tech_stack": [
+        "JavaScript",
+        "Python",
+        "FastAPI",
+        "React",
+        "Gemma",
+        "Ollama"
+      ],
+      "skills": [
+        "Python",
+        "JavaScript",
+        "Gemma",
+        "FastAPI",
+        "React"
+      ],
+      "domains": [
+        "llm",
+        "hackathon",
+        "devtools"
+      ],
+      "metrics": []
+    },
+    {
+      "project_id": "date-safety-vibe-checker",
+      "name": "Date Safety Vibe Checker",
+      "category": "Personal",
+      "repo_dir": "date-safety-vibe-checker",
+      "repo_url": "https://github.com/whatsgooglyKP/date-safety-vibe-checker",
+      "live_url": null,
+      "video_url": null,
+      "problem": "Someone meeting a person for the first time may want a no-sign-in way to review that person's public social profiles.",
+      "solution": "Built a partly working web tool whose live search step returns public Bluesky and Mastodon candidates; scan and report endpoints still return HTTP 501.",
+      "tech_stack": [
+        "Python",
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "skills": [
+        "Python",
+        "JavaScript",
+        "REST APIs",
+        "Public APIs"
+      ],
+      "domains": [
+        "web",
+        "safety"
+      ],
+      "metrics": []
     }
   ]
 }

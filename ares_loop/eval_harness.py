@@ -12,12 +12,13 @@ import tempfile
 import time
 from pathlib import Path
 
+from .evidence import evidence_summary
 from .exclusions import dumps
 from .registry import ProjectRegistry
 from .schema import JobPosting, ProjectCard, VerifiedMetric
 from .seed import DEFAULT_CLONES, DEFAULT_SEED, PACKAGE_ROOT, seed_registry
 from .verifier import verify_metric
-from .workflow2_career import load_jobs, naive_static_ranking, rank_projects
+from .workflow2_career import detect_gaps, load_jobs, naive_static_ranking, rank_projects
 
 EVAL_DIR = PACKAGE_ROOT / "evals"
 
@@ -281,6 +282,35 @@ def eval_latency_and_repro(jobs_path: Path, clones_dir: Path, runs: int = 5) -> 
     }
 
 
+def eval_skill_evidence(cards: list[ProjectCard], jobs: list[JobPosting]) -> dict:
+    """Gap Detector check across all verified evidence tiers.
+
+    Reports the verified tiers, whether SQL is verified (via the input_resume Orlando Health
+    role) without being flagged as a gap, and that BigQuery is not verified.
+    """
+    ev = evidence_summary(cards)
+    spec = detect_gaps(jobs, cards)
+    gap_skills = sorted({g.skill for g in spec.gaps})
+    sql = ev["verified_skills"].get("SQL", {})
+    checks = {
+        "sql_verified": "SQL" in ev["verified_skills"],
+        "sql_verified_via_input_resume": "input_resume" in sql.get("tiers", []),
+        "sql_not_flagged_as_gap": "SQL" not in gap_skills,
+        "bigquery_not_verified": "BigQuery" not in ev["verified_skills"],
+        "bare_profile_claims_rejected": all("bare" in (r.get("reason") or "") for r in ev["rejected_claims"]),
+    }
+    return {
+        "verified_tiers": ev["verified_tiers"],
+        "sources_by_tier": ev["sources_by_tier"],
+        "verified_skill_count": len(ev["verified_skills"]),
+        "sql_provenance": sql,
+        "gap_skills": gap_skills,
+        "rejected_claims": ev["rejected_claims"],
+        "checks": checks,
+        "passed": all(checks.values()),
+    }
+
+
 def run_eval(
     jobs_path: Path = PACKAGE_ROOT / "data" / "target_jobs.json",
     labels_path: Path = EVAL_DIR / "jd_relevance_labels.json",
@@ -299,6 +329,7 @@ def run_eval(
         "registry_projects": [c.project_id for c in cards],
         "claim_verifier": eval_claim_verifier(clones_dir),
         "matching": eval_matching(cards, jobs, labels_path),
+        "skill_evidence_and_gaps": eval_skill_evidence(cards, jobs),
         "latency_and_reproducibility": eval_latency_and_repro(jobs_path, clones_dir),
     }
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -345,9 +376,27 @@ def summary_markdown(r: dict) -> str:
             f"| {row['company']} - {row['title']} | {', '.join(row['labeled_relevant'])} | "
             f"{', '.join(row['model_top3'])} | {row['model_precision_at_3']} | {row['naive_precision_at_3']} |"
         )
+    se = r.get("skill_evidence_and_gaps")
+    if se:
+        tick = chr(96)
+        lines += [
+            "",
+            "## (c) Verified skill evidence and Gap Detector",
+            "- Verified tiers: " + ", ".join(f"{tick}{t}{tick}" for t in se["verified_tiers"]),
+            f"- Verified skills across all tiers: {se['verified_skill_count']}",
+            "- SQL provenance: "
+            + ", ".join(se["sql_provenance"].get("tiers", []))
+            + " ("
+            + ", ".join(se["sql_provenance"].get("sources", []))
+            + ")",
+            "- Remaining gap skills: " + (", ".join(se["gap_skills"]) or "none"),
+            f"- Rejected bare profile claims: {len(se['rejected_claims'])}",
+        ]
+        lines += [f"- {k}: {v}" for k, v in se["checks"].items()]
+        lines.append(f"- All skill-evidence checks passed: {se['passed']}")
     lines += [
         "",
-        "## (c) Latency and reproducibility",
+        "## (d) Latency and reproducibility",
         f"- Runs: {lt['runs']}",
         "- Seed registry + claim verification: median "
         f"{lt['seed_registry_including_claim_verification']['median_ms']} ms",

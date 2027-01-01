@@ -1,0 +1,352 @@
+{
+  "schema_version": "1.0.0",
+  "last_updated": "2026-12-23",
+  "candidate": "Kevin Pinard",
+  "description": "Verified candidate skill evidence outside the featured project registry. The Gap Detector and tailored resume skill selection combine these records with the featured repos in data/project_registry.json.",
+  "verified_tiers": {
+    "featured_repo": "Curated project cards in data/project_registry.json (priority: #1 ares-loop, #2 StarPulse QNX, #3 Blast Radius).",
+    "github_repo": "Other non-forked public GitHub repos owned by whatsgooglyKP with real code signals (forks and excluded repos omitted).",
+    "input_resume": "The candidate's input base resume: first-class source of truth for work-experience roles and core skills (Orlando Health, Amazon).",
+    "verified_credential": "Externally graded credentials: Udacity Skills Profile STRONG signals from graded projects/assessments, and verified transcripts (Rollins College B.A. Economics, Seminole State College Computer Programming certificate)."
+  },
+  "rejected_source_types": [
+    "linkedin_skill",
+    "linkedin_skill_tag",
+    "unverified_profile_claim",
+    "self_claimed_profile_tag"
+  ],
+  "rejection_rule": "A bare self-claimed profile tag (for example a LinkedIn skill tag) without backing_evidence that points to a project, input_resume employer deliverable, or graded credential is rejected and never verifies a skill.",
+  "never_verified_skills": [
+    "BigQuery",
+    "Kubernetes",
+    "Kubernetes / Docker",
+    "Docker",
+    "MongoDB",
+    "EDI"
+  ],
+  "skill_implications": {
+    "Databricks": [
+      "Data pipelines"
+    ],
+    "Power BI": [
+      "Data visualization"
+    ],
+    "Tableau": [
+      "Data visualization"
+    ],
+    "Azure": [
+      "Cloud"
+    ],
+    "SQLite": [
+      "SQL"
+    ],
+    "PostgreSQL": [
+      "SQL"
+    ]
+  },
+  "evidence": [
+    {
+      "id": "input-resume-orlando-health",
+      "source_type": "input_resume",
+      "evidence_kind": "work_experience",
+      "source_name": "Orlando Health",
+      "role": "Data Analyst",
+      "dates": "10/2023 - 03/2026",
+      "evidence_summary": "Input base resume, Orlando Health Data Analyst (2.5 yrs): HR Excel-to-database migration with SQL table builds, SQL validation and Azure Databricks scheduled pipelines (data integrity 80% -> 99.3%); solo-built Physician Recruitment Power BI dashboard; Power Automate rollout.",
+      "skills": [
+        "SQL",
+        "Databricks",
+        "Azure",
+        "Power BI",
+        "PostgreSQL",
+        "Tableau",
+        "Excel",
+        "Data analysis",
+        "Data pipelines",
+        "Data visualization",
+        "Statistics"
+      ]
+    },
+    {
+      "id": "input-resume-amazon",
+      "source_type": "input_resume",
+      "evidence_kind": "work_experience",
+      "source_name": "Amazon",
+      "role": "Logistics Associate",
+      "dates": "10/2017 - 05/2019",
+      "evidence_summary": "Input base resume, Amazon Logistics Associate (1.5 yrs): Tableau scan-compliance monitoring, Lean Six Sigma training redesign, root cause analysis and operational problem solving.",
+      "skills": [
+        "Tableau",
+        "Lean Six Sigma",
+        "Root Cause Analysis",
+        "Problem Solving"
+      ]
+    },
+    {
+      "id": "github-ares-loop",
+      "source_type": "github_repo",
+      "source_name": "ares-loop",
+      "repo_url": "https://github.com/whatsgooglyKP/ares-loop",
+      "evidence_summary": "Public non-forked repo (Kevin's #1 featured project; not one of the 7 registry cards): Python 3.11+ standard library + SQLite registry, pytest suite, GitHub Actions CI.",
+      "skills": [
+        "Python",
+        "SQLite",
+        "Testing",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "github-ares-claim-verifier",
+      "source_type": "github_repo",
+      "source_name": "ares-claim-verifier",
+      "repo_url": "https://github.com/whatsgooglyKP/ares-claim-verifier",
+      "evidence_summary": "Public non-forked repo: Python claim-verification agent, standard library only, test suite and GitHub Actions CI, eval cases.",
+      "skills": [
+        "Python",
+        "Testing",
+        "CI/CD",
+        "Model evaluation"
+      ]
+    },
+    {
+      "id": "github-beacon-faab-v1",
+      "source_type": "github_repo",
+      "source_name": "BEACON-FAAB.v1",
+      "repo_url": "https://github.com/whatsgooglyKP/BEACON-FAAB.v1",
+      "evidence_summary": "Public non-forked repo: Python data prep plus a sqlite3 review store (review_store.py imports sqlite3), Streamlit/Plotly dashboard, pytest.",
+      "skills": [
+        "Python",
+        "SQLite",
+        "Data pipelines",
+        "Data visualization",
+        "Testing"
+      ]
+    },
+    {
+      "id": "github-beacon-faab-v3",
+      "source_type": "github_repo",
+      "source_name": "BEACON-FAAB.v3",
+      "repo_url": "https://github.com/whatsgooglyKP/BEACON-FAAB.v3",
+      "evidence_summary": "Public non-forked repo: Python data preparation with pandas/geopandas and a scikit-learn model, JavaScript/Vite front end.",
+      "skills": [
+        "Python",
+        "JavaScript",
+        "Machine learning",
+        "Data pipelines",
+        "Data visualization"
+      ]
+    },
+    {
+      "id": "github-locus-paypal",
+      "source_type": "github_repo",
+      "source_name": "CASSIEfromDevpost-PayPal.1",
+      "repo_url": "https://github.com/whatsgooglyKP/CASSIEfromDevpost-PayPal.1",
+      "evidence_summary": "Public non-forked repo (Locus): TypeScript server with a scikit-learn trained risk model (scripts/train_model.py) and PayPal sandbox APIs.",
+      "skills": [
+        "TypeScript",
+        "Node.js",
+        "Machine learning",
+        "APIs"
+      ]
+    },
+    {
+      "id": "github-date-safety-vibe-checker",
+      "source_type": "github_repo",
+      "source_name": "date-safety-vibe-checker",
+      "repo_url": "https://github.com/whatsgooglyKP/date-safety-vibe-checker",
+      "evidence_summary": "Public non-forked repo: Python FastAPI backend with a sqlite3 store (backend/storage.py), agent workflow modules, pytest, GitHub Actions CI.",
+      "skills": [
+        "Python",
+        "APIs",
+        "SQLite",
+        "AI agents",
+        "Testing",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "github-gemmajudges",
+      "source_type": "github_repo",
+      "source_name": "GemmaJudges",
+      "repo_url": "https://github.com/whatsgooglyKP/GemmaJudges",
+      "evidence_summary": "Public non-forked repo: Python prototype (FastAPI, Gemini/Ollama judges) with a React/Vite front end.",
+      "skills": [
+        "Python",
+        "APIs",
+        "LLMs",
+        "React",
+        "JavaScript"
+      ]
+    },
+    {
+      "id": "github-keyring-paypal",
+      "source_type": "github_repo",
+      "source_name": "keyring-paypal",
+      "repo_url": "https://github.com/whatsgooglyKP/keyring-paypal",
+      "evidence_summary": "Public non-forked repo (Keyring): TypeScript app with a scikit-learn trained recognizer model and GitHub Actions CI.",
+      "skills": [
+        "TypeScript",
+        "Node.js",
+        "Machine learning",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "github-risk-managed-etf-agent",
+      "source_type": "github_repo",
+      "source_name": "risk-managed-etf-agent",
+      "repo_url": "https://github.com/whatsgooglyKP/risk-managed-etf-agent",
+      "evidence_summary": "Public non-forked repo: Python trading agent with an ETS + ARIMA + gradient boosting forecasting ensemble (src/trading_agent/forecasting), sqlite3 ledger, pytest, GitHub Actions CI.",
+      "skills": [
+        "Python",
+        "Forecasting",
+        "Machine learning",
+        "SQLite",
+        "Testing",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "github-roadguard-hybrid",
+      "source_type": "github_repo",
+      "source_name": "roadguard-hybrid",
+      "repo_url": "https://github.com/whatsgooglyKP/roadguard-hybrid",
+      "evidence_summary": "Public non-forked repo: Kotlin Android app plus TypeScript/React web app using Firebase AI Logic, vitest, GitHub Actions CI.",
+      "skills": [
+        "Kotlin",
+        "Android",
+        "TypeScript",
+        "React",
+        "Firebase",
+        "Testing",
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "github-safety-net-switchboard",
+      "source_type": "github_repo",
+      "source_name": "safety-net-switchboard",
+      "repo_url": "https://github.com/whatsgooglyKP/safety-net-switchboard",
+      "evidence_summary": "Public non-forked repo: JavaScript agentic-web benefits navigator where a navigator site consults separate program sites as peers.",
+      "skills": [
+        "JavaScript",
+        "AI agents"
+      ]
+    },
+    {
+      "id": "github-spotinsight-knighthacks",
+      "source_type": "github_repo",
+      "source_name": "spotinsight-ai-knighthacks",
+      "repo_url": "https://github.com/whatsgooglyKP/spotinsight-ai-knighthacks",
+      "evidence_summary": "Public non-forked repo: Python FastAPI service with Gemini and ML pipeline code for the KnightHacks SPOT dashboard.",
+      "skills": [
+        "Python",
+        "APIs",
+        "LLMs",
+        "Machine learning",
+        "Data pipelines"
+      ]
+    },
+    {
+      "id": "github-spotinsight-v1-3",
+      "source_type": "github_repo",
+      "source_name": "spotinsight-ai-v1.3",
+      "repo_url": "https://github.com/whatsgooglyKP/spotinsight-ai-v1.3",
+      "evidence_summary": "Public non-forked repo: Python Streamlit/Plotly dashboard using pandas and scikit-learn.",
+      "skills": [
+        "Python",
+        "Machine learning",
+        "Data visualization"
+      ]
+    },
+    {
+      "id": "github-udacity-finding-donors",
+      "source_type": "github_repo",
+      "source_name": "Udacity-ML-PyTorch-Finding-Donors-Project",
+      "repo_url": "https://github.com/whatsgooglyKP/Udacity-ML-PyTorch-Finding-Donors-Project",
+      "evidence_summary": "Public non-forked repo: graded Udacity supervised-learning project notebook (Finding Donors for CharityML).",
+      "skills": [
+        "Python",
+        "Machine learning"
+      ]
+    },
+    {
+      "id": "credential-udacity-skills-profile",
+      "source_type": "verified_credential",
+      "source_name": "Udacity Skills Profile (119 STRONG signals)",
+      "source_url": "https://www.udacity.com/dashboard/skills-profile",
+      "evidence_summary": "119 STRONG skill signals from graded Udacity projects and assessments (e.g. AI-Powered Agentic Workflow for Project Management, Finding Donors, CIFAR-10 Image Classifier, Arvato Customer Segments, Transformers sentiment analysis, Market Research Agent).",
+      "credential_signals": [
+        "RAG Pipelines",
+        "Vector Databases",
+        "Semantic Search",
+        "Multi-Agent Orchestration",
+        "Agent Tool Use",
+        "State Management for AI Agents",
+        "LLM Structured Outputs",
+        "Automated Agent Evaluation",
+        "LLM Evaluation",
+        "Explainable AI",
+        "Principal Component Analysis (PCA)",
+        "K-Means Clustering",
+        "Feature Engineering",
+        "NLP Transformers",
+        "PyTorch",
+        "Data Augmentation",
+        "Model Quality Testing",
+        "ML Data Ingestion and Validation",
+        "Data analysis",
+        "Data visualization",
+        "Data pipeline creation",
+        "Exploratory data analysis",
+        "Functional testing"
+      ],
+      "skills": [
+        "Python",
+        "PyTorch",
+        "Machine learning",
+        "Deep learning",
+        "NLP",
+        "AI agents",
+        "Model evaluation",
+        "Data analysis",
+        "Data visualization",
+        "Data pipelines",
+        "Testing"
+      ]
+    },
+    {
+      "id": "credential-rollins-transcript",
+      "source_type": "verified_credential",
+      "source_name": "Rollins College transcript (B.A. Economics)",
+      "evidence_summary": "Official Rollins transcript: Statistics for Social Science (A), Intro to Econometrics (A-), economics major coursework.",
+      "skills": [
+        "Statistics"
+      ]
+    },
+    {
+      "id": "credential-seminole-state-programming",
+      "source_type": "verified_credential",
+      "source_name": "Seminole State College Technical Certificate, Computer Programming",
+      "evidence_summary": "Verified certificate (08/2014 - 05/2015) per the candidate profile education record.",
+      "skills": [
+        "Computer programming"
+      ]
+    }
+  ],
+  "rejected_claims": [
+    {
+      "id": "rejected-linkedin-example",
+      "source_type": "linkedin_skill",
+      "source_name": "LinkedIn profile skill tags",
+      "evidence_summary": "Illustrative policy record: bare LinkedIn skill tags are self-claimed and carry no backing project, employer deliverable, or graded credential, so they are rejected.",
+      "skills": []
+    }
+  ],
+  "excluded_sources": [
+    "All forked repos",
+    "Excluded course/team repos",
+    "Private repos (not publicly verifiable)",
+    "AI-Agents-Intensive-Vibe-Coding-Capstone-Project (README only, no code signals)"
+  ]
+}

@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar, Literal, get_args
 from urllib.parse import urlparse
 
-Category = Literal["Personal", "Student"]
+Category = Literal["Personal", "Student", "Hackathon"]
 RoleType = Literal["internship", "full_time"]
 ActionType = Literal["submit_hackathon", "publish_media", "submit_application"]
 GateStatus = Literal["PENDING_HUMAN_APPROVAL", "APPROVED", "REJECTED"]

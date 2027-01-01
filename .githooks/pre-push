@@ -1,0 +1,8 @@
+#!/bin/sh
+for py in python3 python py; do
+  if "$py" -c 'import sys; raise SystemExit(sys.version_info < (3, 11))' >/dev/null 2>&1; then
+    exec "$py" scripts/secret_guard.py pre-push "$@"
+  fi
+done
+echo "Python 3.11+ is required for the secret scanning hook. See SECURITY.md." >&2
+exit 1
