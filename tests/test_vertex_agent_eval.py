@@ -129,7 +129,12 @@ def test_pass_at_k_and_pass_hat_k_math():
     assert vae.pass_hat_k(4, 2, 2) == pytest.approx(1 / 6)
 
 
-def test_dry_run_limit_and_no_report_overwrite(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+def test_dry_run_limit_and_no_report_overwrite(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+):
+    # Exercise the automatic snapshot fallback regardless of clones available in the environment.
+    monkeypatch.delenv("ARES_CLONES_DIR", raising=False)
+    monkeypatch.setattr(vae, "DEFAULT_CLONES", tmp_path / "no_clones")
     report_path = tmp_path / "vertex_eval_report.json"
     summary_path = tmp_path / "vertex_eval_summary.md"
     code, payload = vae.run_evaluation(
@@ -145,6 +150,30 @@ def test_dry_run_limit_and_no_report_overwrite(tmp_path: Path, capsys: pytest.Ca
     assert payload["plan"]["total_calls"] == 60
     assert payload["within_budget"] is True
     assert "Dry-Run Plan" in out
+    assert not report_path.exists()
+    assert not summary_path.exists()
+
+
+def test_dry_run_uses_configured_and_default_local_clones(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+):
+    clones = vae.materialize_snapshot_clones(ROOT / "data" / "seed_projects.json", tmp_path / "clones")
+    report_path = tmp_path / "report.json"
+    summary_path = tmp_path / "summary.md"
+
+    monkeypatch.setattr(vae, "DEFAULT_CLONES", tmp_path / "no_clones")
+    monkeypatch.setenv("ARES_CLONES_DIR", str(clones))
+    code, payload = vae.run_evaluation(dry_run=True, limit=5, k=3, report_path=report_path, summary_path=summary_path)
+    assert code == 0
+    assert payload["claim_data_source"] == "local_clones"
+    assert payload["plan"]["total_calls"] == 60
+    assert "local_clones" in capsys.readouterr().out
+
+    monkeypatch.delenv("ARES_CLONES_DIR")
+    monkeypatch.setattr(vae, "DEFAULT_CLONES", clones)
+    code, payload = vae.run_evaluation(dry_run=True, limit=5, k=3, report_path=report_path, summary_path=summary_path)
+    assert code == 0
+    assert payload["claim_data_source"] == "local_clones"
     assert not report_path.exists()
     assert not summary_path.exists()
 
@@ -233,7 +262,18 @@ def test_excluded_term_in_jd_rationale_rejected():
 def test_snapshot_mode_materializes_valid_fixture_repos(tmp_path: Path):
     snap = vae.materialize_snapshot_clones(ROOT / "data" / "seed_projects.json", tmp_path / "snap")
     cases = vae.build_claim_benchmark(snap)
-    assert sum(c["expected_pass"] for c in cases) == 17
+    seed = json.loads((ROOT / "data" / "seed_projects.json").read_text(encoding="utf-8"))
+    expected_metrics = {
+        f"{p['project_id']}#{i}:real": m
+        for p in seed["projects"]
+        for i, m in enumerate(p["metrics"])
+    }
+    positive_cases = [c for c in cases if c["expected_pass"]]
+    assert len(expected_metrics) > 0
+    assert len(positive_cases) == len(expected_metrics)
+    assert {c["case_id"]: c["metric"] for c in positive_cases} == expected_metrics
+    assert all(c["kind"] == "real" for c in positive_cases)
+    assert all(not c["expected_pass"] for c in cases if c["kind"] != "real")
     assert any(c["kind"] == "excluded_term" for c in cases)
     # Every real case verifies cleanly against the materialized snapshot files.
     for c in cases:
