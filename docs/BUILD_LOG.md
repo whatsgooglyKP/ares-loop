@@ -26,6 +26,8 @@ All times are America/New_York (ET).
 | Dec 24 | Q&A store v2.0; Stage 1–4 Funnel-Break Diagnostic; three public Kaggle Honesty Benchmark tasks and the 8-model leaderboard | `7a6c946`, `9dbd162`, `6ac3094` |
 | Dec 25 | 80-second demo published and slot-swapped across live links; Phase 3 funnel baseline; UI unslop; stealth-scanner filter deployed | `0e5992d`, `11fe149`; Worker deploy 8:29 AM ET |
 | Dec 31 | Ares Secure Store started as an in-progress optional PostgreSQL extension | this branch; README section "Ares Secure Store" |
+| Dec 31 | Ares Cloud Workers started as an in-progress local SQS/S3 Go worker pool | `69fd440`; README section "Ares Cloud Workers" |
+| Dec 31 | Secure Store default import switched to the real registry; verified cards expanded to 14 | follow-up branch; `store verify` |
 
 ---
 
@@ -319,8 +321,6 @@ All times are America/New_York (ET).
 - **Why:** Show Security and Databases skills on the flagship project without changing default behavior or requiring a paid cloud service.
 - **Honesty note:** Demo login passwords and DB credentials are local defaults from environment variables. No real personal data is stored.
 
----
-
 ## December 31, 2026 — In-progress extension: Ares Cloud Workers
 
 ### 29. Local Go workers for claim-verification jobs
@@ -328,6 +328,19 @@ All times are America/New_York (ET).
 - **What changed:** Added `cloud-workers/` as its own Go module. Jobs are synthetic claim-verification requests: a project-card fragment plus an evidence bundle. LocalStack provides SQS and S3. An optional stdlib producer (`scripts/enqueue_cloud_jobs.py`) uploads inputs and enqueues messages. Workers retry with backoff, honor visibility timeouts, write results with `If-None-Match: *`, and send poison or exhausted messages to a dead-letter queue.
 - **Status:** In-progress extension. Kill-worker test passed: worker A was SIGKILLed mid-job, worker B completed `kill-001`, and a duplicate enqueue left exactly one result. Benchmark on 48 synthetic jobs with a 40 ms delay: 1 worker 17.95 jobs/s (p50 1430 ms), 2 workers 31.39 jobs/s (p50 880 ms), 4 workers 51.82 jobs/s (p50 597 ms), with 0 lost and 0 duplicate results. Files: `cloud-workers/results/`.
 - **Why:** Show queue-based workers, idempotent processing, and failure recovery on top of the existing verifier, using fictional jobs only.
+
+---
+
+## December 31, 2026 — Secure Store follow-up (in-progress extension)
+
+### 30. Default Secure Store import now loads the real registry
+- **What we changed:** `store import` with no source flag loads `data/project_registry.db` when that SQLite file exists. Otherwise it falls back to the already-public `data/project_registry.json` export, so no extra seed step is required. `store parity` uses the same source. `store verify` prints source and Postgres counts plus project IDs and names. `--synthetic` remains available for tests, CI, and benchmarks only. CI asserts that importing the committed JSON loads the verified cards.
+- **Privacy:** No `.db` file is committed. The SQLite registry stays gitignored.
+- **Why:** Kevin asked Secure Store to load his authentic registry records, not synthetic demo rows.
+
+### 31. Registry expanded from 7 to 14 verified cards
+- **What we changed:** Added ares-loop, RoadGuard Hybrid, Keyring for PayPal, The AIFA American Infrastructure Fixing Agent (`spotinsight-ai-knighthacks`), Beacon Neighborhood Action Desk (`BEACON-FAAB.v3`), GemmaJudges, and Date Safety Vibe Checker. Added the Hackathon category. Marked StarPulse QNX, Blast Radius, BEACON+ NYC, 305 HackShells, and NFL Big Data Bowl 2027 as Hackathon in both seed and registry JSON. Gemma PII Shield stayed Personal. CIFAR-10 stayed Student. Skipped the unfinished Global Build Innovation Challenge, safety-net-switchboard (judging still active), forks, and auto-shop repos.
+- **Why:** Kevin asked for 14 real verified cards, with Hackathon labels following his Devpost list.
 
 ---
 

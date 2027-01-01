@@ -11,6 +11,7 @@ MIGRATIONS: tuple[tuple[int, str, str, str], ...] = (
     (1, "projects", "001_projects.sql", "001_projects.down.sql"),
     (2, "indexes", "002_indexes.sql", "002_indexes.down.sql"),
     (3, "auth_audit", "003_auth_audit.sql", "003_auth_audit.down.sql"),
+    (4, "hackathon_category", "004_hackathon_category.sql", "004_hackathon_category.down.sql"),
 )
 
 

@@ -44,17 +44,24 @@ export ARES_PG_PASSWORD=ares
 export ARES_ADMIN_PASSWORD=local-admin-only
 export ARES_VIEWER_PASSWORD=local-viewer-only
 
+python -m ares_loop.cli seed
 python -m ares_loop.cli store migrate
 python -m ares_loop.cli store login --username admin --password "$ARES_ADMIN_PASSWORD"
-python -m ares_loop.cli store import --synthetic --count 200 --sqlite-out out/synthetic.db
-python -m ares_loop.cli store parity --from-sqlite out/synthetic.db
-python -m ares_loop.cli store bench --from-sqlite out/synthetic.db --out evals/secure_store_timings.json
+python -m ares_loop.cli store import
+python -m ares_loop.cli store parity
+python -m ares_loop.cli store verify
 python -m ares_loop.cli store backup --out backups/ares-store.json
 python -m ares_loop.cli store serve --host 127.0.0.1 --port 8080
+
+# TEST ONLY: synthetic records for tests, CI, and benchmarks
+python -m ares_loop.cli store import --synthetic --count 200 --sqlite-out out/synthetic.db
+python -m ares_loop.cli store bench --from-sqlite out/synthetic.db --out evals/secure_store_timings.json
 ```
 
+- The verified project cards are the real records. Default `store import`, `store parity`, and `store verify` read `data/project_registry.db` when that SQLite file exists. If it does not, they fall back to the committed public export `data/project_registry.json`.
+- `--synthetic` is test-only. It is never the default runtime path.
 - Versioned migrations live in `ares_loop/secure_store/sql/` and can be rolled back one step at a time.
-- Import loads **synthetic** records only in the documented demo path. Do not import real personal data.
+- Do not commit `data/project_registry.db` or local backups. CI may import the already-public JSON export and check that the committed cards load.
 - Roles: `admin` can mutate, back up, and restore; `viewer` can read projects and the audit log. Mutations without a valid session are denied.
 - Login creates a server-side session. The CLI stores the session token under `out/` (gitignored). The HTTP API uses an HttpOnly cookie.
 - The audit log is append-only; UPDATE and DELETE are rejected by a trigger.
@@ -97,17 +104,20 @@ python -m pytest -q
 ## Data and honesty rules
 
 - Registry seeds come from `data/seed_projects.json`. Every metric names an `evidence_file` inside the
-  repo clone and a verbatim `evidence_quote`; the verifier re-checks all 17 seeded metrics.
-- Seeded projects: StarPulse QNX, Gemma PII Shield, NFL Big Data Bowl 2027, BEACON+ NYC,
-  305 HackShells EmpowHER (all **Personal**), and the PyTorch CIFAR-10 Image Classifier (**Student**,
-  Udacity M.S. in AI coursework). 305 HackShells has no numeric metric in its repo, so none is claimed.
+  repo clone and a verbatim `evidence_quote`; the verifier re-checks every seeded metric.
+- Seeded projects (14): StarPulse QNX, Blast Radius, BEACON+ NYC, 305 HackShells EmpowHER, NFL Big Data
+  Bowl 2027, RoadGuard Hybrid, Keyring for PayPal, The AIFA American Infrastructure Fixing Agent,
+  Beacon Neighborhood Action Desk, and GemmaJudges (**Hackathon**); Gemma PII Shield, ares-loop, and
+  Date Safety Vibe Checker (**Personal**); and the PyTorch CIFAR-10 Image Classifier (**Student**,
+  Udacity M.S. in AI coursework). 305 HackShells, GemmaJudges, and Date Safety Vibe Checker have no
+  numeric metric claimed.
 - Exclusion guard: the registry raises `ValueError` (an `ExclusionError`) if `ple-harness`, `UdaPlay`,
   `Marketeq`, `SAS`, `kevinpinard.studio`, `EasyApplier`, `ApplyAgent`, or a known fork appears anywhere
   in a card. Resume selections and submission drafts are scanned too.
 - Human approval gates are hard stops: `submit_hackathon`, `publish_media`, and `submit_application`
   always end in `PENDING_HUMAN_APPROVAL`, and the workflow state is `APPROVAL_REQUIRED`.
 - Resume rules applied: StarPulse QNX leads, labeled "Most recent hackathon build" on roles not geared
-  toward C++; every project is labeled Personal or Student; internships target 1 page, full-time 2 pages;
+  toward C++; every project is labeled Personal, Hackathon, or Student; internships target 1 page, full-time 2 pages;
   header is Eustis, FL with GitHub, then X, then LinkedIn.
 
 ### Claim verifier checks
