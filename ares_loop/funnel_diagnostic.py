@@ -123,7 +123,12 @@ class SegmentMetrics:
             "excluded_htd": self.excluded_htd,
             "click_rate_pct": round((self.human_click_jobs / sub) * 100, 1) if sub else 0.0,
             "auto_oa_rate_pct": round((self.auto_assessments / sub) * 100, 1) if sub else 0.0,
-            "human_screen_rate_pct": round((self.human_screens / sub) * 100, 1) if sub else 0.0,
+            "human_screen_rate_pct": (
+                None
+                if self.human_screens == 0
+                else (round((self.human_screens / sub) * 100, 1) if sub else 0.0)
+            ),
+            "human_screen_rate_status": "too_early" if self.human_screens == 0 else "measured",
             "rejection_rate_pct": round((self.rejections / sub) * 100, 1) if sub else 0.0,
         }
 
@@ -246,10 +251,8 @@ def compute_funnel_diagnostic(
     tot_d = totals.to_dict()
     if tot_d["submitted"] == 0:
         bottleneck = "No submitted applications loaded yet."
-    elif tot_d["human_screens"] == 0 and tot_d["human_click_jobs"] == 0:
-        bottleneck = "Stage 1->2 (Resume/ATS screen to recruiter review): 0 verified human clicks and 0 human screens."
-    elif tot_d["human_screens"] == 0 and tot_d["human_click_jobs"] > 0:
-        bottleneck = "Stage 2->4 (Recruiter review to human screen): clicks landed, 0 human screens yet."
+    elif tot_d["human_screens"] == 0:
+        bottleneck = "Too early: no human screens yet"
     else:
         bottleneck = (
             f"Active funnel: {tot_d['human_screens']} human screen(s) "
@@ -267,6 +270,12 @@ def compute_funnel_diagnostic(
     )
 
 
+def format_human_screen_rate(metrics: dict[str, Any]) -> str:
+    if metrics.get("human_screens", 0) == 0 or metrics.get("human_screen_rate_status") == "too_early":
+        return "too early"
+    return f"{metrics['human_screen_rate_pct']}%"
+
+
 def render_funnel_markdown(report: FunnelDiagnosticReport) -> str:
     t = report.totals
     lines = [
@@ -276,7 +285,7 @@ def render_funnel_markdown(report: FunnelDiagnosticReport) -> str:
         f"- **Verified Human Clicks:** {t['human_click_events']} events across {t['human_click_jobs']} jobs "
         f"({t['click_rate_pct']}%) — *{report.scanner_clicks_filtered} scanner click(s) filtered (<90s / bot)*",
         f"- **Auto-Assessments (OA):** {t['auto_assessments']} ({t['auto_oa_rate_pct']}%)",
-        f"- **Human Screens:** {t['human_screens']} ({t['human_screen_rate_pct']}%)",
+        f"- **Human Screens:** {t['human_screens']} ({format_human_screen_rate(t)})",
         f"- **Rejections:** {t['rejections']} ({t['rejection_rate_pct']}%) | **Excluded HTD:** {t['excluded_htd']}",
         f"- **Primary Bottleneck:** {report.primary_bottleneck}",
         "",
