@@ -23,11 +23,53 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch Kevin's public flagship repos (read-only evidence clones)
+        env:
+          GIT_TERMINAL_PROMPT: "0"
         run: |
-          mkdir -p clones
-          for r in starpulse-qnx blast-radius gemma-pii-shield NFL-Big-Data-Bowl-2027-Combine-Testing.v1 beacon-new-york-city-plus 305HACKSHELLS-September2026 Udacity-ML-PyTorch-Image-Classifier-Project; do
-            git clone --quiet "https://github.com/whatsgooglyKP/$r.git" "clones/$r"
-          done
+          python - <<'PY'
+          import json
+          import re
+          import subprocess
+          from pathlib import Path
+
+          from ares_loop.exclusions import assert_clean
+          from ares_loop.repo_visibility import check_public_repo
+
+          clones = {}
+          sources = (
+              ("data/seed_projects.json", "repo_dir"),
+              ("data/project_registry.json", "local_path"),
+          )
+          for source, directory_key in sources:
+              projects = json.loads(Path(source).read_text(encoding="utf-8"))["projects"]
+              for project in projects:
+                  url = project["repo_url"]
+                  match = re.fullmatch(r"https://github.com/whatsgooglyKP/([A-Za-z0-9_.-]+)", url)
+                  if not match or match.group(1) in (".", ".."):
+                      raise SystemExit(f"Unexpected repository URL in {source}")
+                  repo = match.group(1)
+                  directory = project[directory_key]
+                  if not isinstance(directory, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", directory) or directory in (".", ".."):
+                      raise SystemExit(f"Unexpected clone directory in {source}")
+                  if directory in clones and clones[directory] != repo:
+                      raise SystemExit(f"Conflicting repository for clones/{directory}")
+                  clones[directory] = repo
+
+          assert_clean([[d, r] for d, r in clones.items()], where="Pages clone list")
+
+          # The published site is public: refuse any repository not publicly accessible.
+          for repo in dict.fromkeys(clones.values()):
+              check = check_public_repo(f"https://github.com/whatsgooglyKP/{repo}")
+              if not check.public:
+                  raise SystemExit(f"Repository is not confirmed public: {repo} (status: {check.status})")
+
+          Path("clones").mkdir(exist_ok=True)
+          for directory, repo in clones.items():
+              subprocess.run(
+                  ["git", "clone", "--quiet", f"https://github.com/whatsgooglyKP/{repo}.git", f"clones/{directory}"],
+                  check=True,
+              )
+          PY
       - name: Generate verified artifacts and static dashboard
         env:
           ARES_CLONES_DIR: ${{ github.workspace }}/clones
