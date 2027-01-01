@@ -1,0 +1,34 @@
+{
+  "schema": "ares-loop.holdout_split.v1",
+  "_comment": "Static dev vs sealed-holdout split for evals/vertex_agent_eval.py. Do not tune prompts or thresholds on sealed_holdout results.",
+  "jd_matching": {
+    "dev": [
+      "google-student-researcher-bs-ms",
+      "google-swe-iii-ai-ml-core",
+      "google-swe-ai-ml-public-sector",
+      "xai-summer-2027-swe-intern",
+      "xai-mobile-android-engineer",
+      "spacex-swe-ground-network-starlink",
+      "spacex-data-engineer-ground-network",
+      "zoox-data-scientist-intern-2027"
+    ],
+    "sealed_holdout": [
+      "google-swe-iii-mobile-android",
+      "xai-swe-training-inference-cpp",
+      "amazon-bie-internship-2027",
+      "neuralink-ml-engineer-intern"
+    ]
+  },
+  "claim_verifier": {
+    "dev_projects": [
+      "starpulse-qnx",
+      "gemma-pii-shield",
+      "beacon-new-york-city-plus",
+      "305hackshells-empowher"
+    ],
+    "sealed_holdout_projects": [
+      "nfl-big-data-bowl-2027",
+      "udacity-pytorch-cifar10-classifier"
+    ]
+  }
+}
