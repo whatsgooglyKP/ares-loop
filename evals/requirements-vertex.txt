@@ -1,0 +1,3 @@
+# Optional dependencies for evals/vertex_agent_eval.py (live Vertex AI runs only).
+# Intentionally kept outside pyproject.toml so core ares_loop remains 100% zero-dependency.
+google-genai>=1.0.0
